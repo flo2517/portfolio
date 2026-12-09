@@ -25,6 +25,16 @@
   no_log: true
   changed_when: false
 
+- name: Configuration d'Alertmanager (destinataire et SMTP, jamais dans Git)
+  ansible.builtin.shell: |
+    cat <<'EOF' | k3s kubectl -n monitoring create secret generic alertmanager-config \
+      --from-file=alertmanager.yaml=/dev/stdin --dry-run=client -o yaml | k3s kubectl apply -f -
+    {{ lookup('template', 'alertmanager.yaml.j2') }}
+    EOF
+  when: alert_email is defined
+  no_log: true
+  changed_when: false
+
 - name: Application racine (app of apps)
   ansible.builtin.template:
     src: root-app.yaml.j2
@@ -35,15 +45,14 @@
   ansible.builtin.command: k3s kubectl apply -f /root/root-app.yaml
   changed_when: false
 
-- name: Mot de passe admin initial d'Argo CD
-  ansible.builtin.command: k3s kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}'
-  register: argo_pw
-  retries: 20
-  delay: 6
-  until: argo_pw.rc == 0
-  changed_when: false
+- name: Mot de passe admin d'Argo CD (hash bcrypt depuis le vault)
+  ansible.builtin.shell: |
+    k3s kubectl -n argocd patch secret argocd-secret --type merge -p \
+      '{"stringData":{"admin.password":"{{ argocd_admin_password_bcrypt }}","admin.passwordMtime":"{{ '%Y-%m-%dT%H:%M:%SZ' | strftime }}"}}'
+    k3s kubectl -n argocd delete secret argocd-initial-admin-secret --ignore-not-found
   no_log: true
+  changed_when: false
 
 - name: Rappel
   ansible.builtin.debug:
-    msg: "Argo CD installé. Accès : ssh -L 8080:localhost:8080 {{ inventory_hostname }} puis k3s kubectl -n argocd port-forward svc/argocd-server 8080:443. Mot de passe : secret argocd-initial-admin-secret."
+    msg: "Argo CD installé. Accès : ssh -L 8080:localhost:8080 {{ inventory_hostname }} puis k3s kubectl -n argocd port-forward svc/argocd-server 8080:443. Compte admin, mot de passe : argocd_admin_password dans le vault."

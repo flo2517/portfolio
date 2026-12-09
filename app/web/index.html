@@ -296,7 +296,14 @@ $('chaosBtn').addEventListener('click',async()=>{
     incident={t0:Date.now(),ok:0,ko:0};
     log(`kubectl evict ${esc(r.body.victim)} : c'est le pod qui vous a servi cette page, éviction acceptée`,'bad');probe();poll();
     setTimeout(()=>{if(incident){log('Toujours pas rétabli après 90 s : là, j\'aurais reçu une alerte.','bad');incident=null;b.disabled=false}},90000);
-  }else{log(esc(r.body.message||'refusé'),'w');setTimeout(()=>b.disabled=false,3000)}
+  }else{
+    log(esc(r.body.message||'refusé'),'w');
+    // 429 : la limite anti-abus donne l'heure de la prochaine tentative, on l'affiche sur le bouton
+    const until=r.body.retry_at?new Date(r.body.retry_at).getTime():Date.now()+3000,label=b.textContent;
+    const tick=()=>{const s=Math.ceil((until-Date.now())/1000);
+      if(s>0){b.textContent=`Réessayer dans ${s} s`;setTimeout(tick,250)}else{b.textContent=label;b.disabled=false}};
+    tick();
+  }
 });
 
 let timer;

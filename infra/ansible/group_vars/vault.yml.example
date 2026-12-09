@@ -2,3 +2,11 @@
 k3s_token: "générer avec: openssl rand -hex 32"
 cloudflared_tunnel_token: "jeton du tunnel (Cloudflare Zero Trust > Networks > Tunnels)"
 grafana_admin_password: "générer avec: openssl rand -base64 24"
+argocd_admin_password: "générer avec: openssl rand -base64 24"
+argocd_admin_password_bcrypt: "hash bcrypt du précédent (python3 -c 'import bcrypt...')"
+# Alertes (optionnel tant que non renseigné)
+alert_email: "moi@example.org"
+smtp_host: "smtp.example.org"
+smtp_port: 587
+smtp_user: "alertes@example.org"
+smtp_password: "mot de passe d'application"
