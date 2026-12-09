@@ -1,0 +1,10 @@
+# La vraie sécurité du bouton chaos : l'API Eviction refuse toute éviction
+# qui ferait passer le site sous 2 pods disponibles.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: portfolio
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: { app.kubernetes.io/name: portfolio }

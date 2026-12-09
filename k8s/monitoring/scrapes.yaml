@@ -1,0 +1,24 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: portfolio
+spec:
+  namespaceSelector: { matchNames: [portfolio] }
+  selector:
+    matchLabels: { app.kubernetes.io/name: portfolio }
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: cloudflared
+spec:
+  namespaceSelector: { matchNames: [cloudflared] }
+  selector:
+    matchLabels: { app.kubernetes.io/name: cloudflared }
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 30s

@@ -1,0 +1,40 @@
+# VictoriaMetrics : operator, vmsingle, vmagent, vmalert, alertmanager, node-exporter,
+# kube-state-metrics et Grafana, via le chart officiel.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-stack
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://victoriametrics.github.io/helm-charts/
+    chart: victoria-metrics-k8s-stack
+    targetRevision: ">=0.58.0 <1.0.0"   # À ÉPINGLER sur la dernière version au moment de l'install
+    helm:
+      releaseName: vmks
+      valuesObject:
+        fullnameOverride: vmks
+        vmsingle:
+          spec:
+            retentionPeriod: "90d"     # 90 jours : couvre la fenêtre SLO de 30 jours
+            storage:
+              resources: { requests: { storage: 20Gi } }
+        alertmanager:
+          spec:
+            configSecret: alertmanager-config   # créé hors Git (destinataire des alertes)
+        grafana:
+          enabled: true
+          grafana.ini:
+            auth.anonymous: { enabled: true, org_role: Viewer }   # tableaux publics en lecture seule
+            users: { allow_sign_up: false }
+        # k3s regroupe scheduler/controller-manager/etcd dans un seul binaire
+        kubeScheduler: { enabled: false }
+        kubeControllerManager: { enabled: false }
+        kubeEtcd: { enabled: false }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

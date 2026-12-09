@@ -1,0 +1,23 @@
+# Usage : ansible-playbook site.yml -e @group_vars/vault.yml --ask-vault-pass
+- name: Socle des nœuds
+  hosts: k3s
+  become: true
+  roles: [common]
+
+- name: Premier nœud k3s (initialise etcd)
+  hosts: k3s[0]
+  become: true
+  vars: { k3s_first: true }
+  roles: [k3s]
+
+- name: Nœuds k3s suivants, un par un
+  hosts: k3s[1:]
+  become: true
+  serial: 1
+  vars: { k3s_first: false }
+  roles: [k3s]
+
+- name: Bootstrap GitOps (Argo CD + secrets hors Git)
+  hosts: k3s[0]
+  become: true
+  roles: [bootstrap]

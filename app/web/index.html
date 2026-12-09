@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Florian Jeandenans · ce site est en prod</title>
+<meta name="description" content="Portfolio de Florian Jeandenans, ingénieur systèmes et SRE. Ce site tourne sur son propre cluster Kubernetes, et l'infrastructure se voit en direct : nœuds, pods, trafic, SLO, déploiements. Vous pouvez même casser un pod.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un ingénieur qui montre sa prod au lieu de la raconter, précis, un peu joueur.
+   IDEA: la page EST la démo : le site expose l'infra qui le sert, et on peut la casser.
+   PICTURE: un tableau de bord live qui chevauche le bandeau, avec le bouton rouge.
+   COLOUR and TYPE: bandeau cobalt, panneaux bleu nuit, corail pour le chaos ; Space Grotesk, Inter, JetBrains Mono. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1c,#e8ecf7);--muted:light-dark(#4b5470,#9aa4c0);--band:#1240e0;--zone:light-dark(#eef2ff,#121833);
+--pbg:#0b1020;--pbar:#151c36;--pink:#d7def0;--pdim:#8b96b6;--blue:#7aa2ff;--coral:#ff7a66;--ok:#5fd38d;--warn:#f5c451;--line:#26305a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-bottom:clamp(100px,12vw,150px)}
+nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:clamp(28px,5vw,56px)}
+nav b{font:600 16px "Space Grotesk",sans-serif;margin-right:auto}
+nav a{color:#dfe6ff;text-decoration:none}nav a:hover{color:#fff;text-decoration:underline}
+h1{font:600 clamp(34px,5.4vw,60px)/1.04 "Space Grotesk",sans-serif;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font:600 clamp(24px,3vw,34px)/1.1 "Space Grotesk",sans-serif;margin:0 0 8px}
+h3{font:600 18px/1.25 "Space Grotesk",sans-serif;margin:0 0 6px}
+.lede{margin:0;max-width:64ch;font-size:18px;color:#dfe6ff}
+.served{display:inline-flex;gap:8px;align-items:center;margin-top:18px;font:13px "JetBrains Mono",monospace;background:rgba(0,0,0,.22);padding:6px 12px;border-radius:99px}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(95,211,141,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(95,211,141,0)}100%{box-shadow:0 0 0 0 rgba(95,211,141,0)}}
+main>.band:first-child{padding-top:0;margin-top:clamp(-130px,-11vw,-80px)}
+.panel{background:var(--pbg);color:var(--pink);border-radius:14px;box-shadow:0 30px 60px -20px rgba(6,12,40,.55),0 0 0 1px var(--line);overflow:hidden}
+.pbar{display:flex;align-items:center;gap:10px;background:var(--pbar);padding:10px 16px;font:13px "JetBrains Mono",monospace;color:var(--pdim);flex-wrap:wrap}
+.pbar .mode{margin-left:auto}
+.badge{font:600 11px "JetBrains Mono",monospace;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.b-live{background:rgba(95,211,141,.15);color:var(--ok)}.b-demo{background:rgba(245,196,81,.15);color:var(--warn)}
+.grid{display:grid;gap:1px;background:var(--line);grid-template-columns:repeat(4,1fr)}
+.tile{background:var(--pbg);padding:16px 18px}
+.tile .k{font:12px "JetBrains Mono",monospace;color:var(--pdim);text-transform:uppercase;letter-spacing:.05em}
+.tile .v{font:600 30px/1.15 "Space Grotesk",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.tile .s{font-size:13px;color:var(--pdim)}
+.tile svg{display:block;width:100%;height:34px;margin-top:6px}
+.meter{height:6px;background:#1b2448;border-radius:3px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ok);transition:width .6s}
+.meter.warn i{background:var(--warn)}.meter.bad i{background:var(--coral)}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:1px;background:var(--line)}
+.cols>div{background:var(--pbg);padding:16px 18px}
+.sub{font:12px "JetBrains Mono",monospace;color:var(--pdim);text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.node{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px "JetBrains Mono",monospace}
+.node b{color:#fff}.node .row{display:flex;justify-content:space-between;color:var(--pdim);margin-top:6px}
+.dots{display:flex;gap:5px;margin-top:8px;min-height:12px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:3px;background:var(--ok);transition:background .3s}
+.dots i.pending{background:var(--warn)}.dots i.term{background:var(--coral);opacity:.6}
+table{width:100%;border-collapse:collapse;font:13px "JetBrains Mono",monospace}
+td,th{text-align:left;padding:5px 6px;border-bottom:1px solid #1a2244;white-space:nowrap}
+th{color:var(--pdim);font-weight:400}
+td:first-child{overflow:hidden;text-overflow:ellipsis;max-width:22ch}
+.st-Running{color:var(--ok)}.st-Pending,.st-NotReady{color:var(--warn)}.st-Terminating{color:var(--coral)}
+tr.new td{animation:flash 1.6s}
+@keyframes flash{from{background:rgba(122,162,255,.25)}to{background:transparent}}
+.chaos{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;padding:18px;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(255,122,102,.08),transparent 60%)}
+.chaos button{font:600 15px Inter,sans-serif;color:#fff;background:var(--coral);border:0;border-radius:10px;padding:0 20px;min-height:48px;cursor:pointer;box-shadow:0 6px 0 #b8402f;transition:transform .08s,box-shadow .08s}
+.chaos button:active{transform:translateY(4px);box-shadow:0 2px 0 #b8402f}
+.chaos button:disabled{background:#4a3a52;box-shadow:0 6px 0 #2c2233;cursor:not-allowed}
+.chaos button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.chaos p{margin:0 0 6px;font-size:14px;color:var(--pdim)}
+#log{font:13px/1.6 "JetBrains Mono",monospace;max-height:9.6em;overflow-y:auto}
+#log div{white-space:pre-wrap}#log .t{color:var(--pdim)}#log .ok{color:var(--ok)}#log .bad{color:var(--coral)}#log .w{color:var(--warn)}
+.errs{padding:8px 18px;font:12px "JetBrains Mono",monospace;color:var(--warn);border-top:1px solid var(--line)}
+.lead{color:var(--muted);max-width:66ch;margin:0 0 24px}
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;counter-reset:step}
+.arch div{background:var(--zone);border-radius:12px;padding:16px 18px;position:relative}
+.arch div::before{counter-increment:step;content:counter(step);font:600 13px "JetBrains Mono",monospace;color:var(--band);display:block;margin-bottom:4px}
+.arch p,.card p{margin:0;color:var(--muted);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font:12px "JetBrains Mono",monospace;background:light-dark(#dfe6ff,#1b2448);color:light-dark(#1a2b8f,#b9c8ff);padding:2px 8px;border-radius:5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:1px solid light-dark(#dfe4f3,#212a4d);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column}
+.card .num{font:600 13px "JetBrains Mono",monospace;color:var(--coral);margin-bottom:8px}
+.card ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:15px}
+.card .ph{border-bottom:1px dashed currentColor;cursor:help}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;margin-top:22px;font-size:15px}
+.more div{border-top:1px solid light-dark(#dfe4f3,#212a4d);padding-top:10px}.more b{display:block}.more span{color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.hbtn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:10px;background:var(--coral);color:#fff;text-decoration:none;font-weight:600;box-shadow:0 5px 0 #b8402f}
+.hbtn.alt{background:var(--pbg);box-shadow:0 5px 0 #05070f}.hbtn code{font:13px "JetBrains Mono",monospace;color:var(--blue)}
+.hbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.shellhead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.shellframe{display:block;width:100%;height:min(78vh,640px);border:0;border-radius:14px;background:var(--pbg);box-shadow:0 30px 60px -20px rgba(6,12,40,.45),0 0 0 1px var(--line)}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;background:var(--band);color:#fff;text-decoration:none;font-weight:600}
+.btn:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+.contact{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:17px}
+footer{font-size:13px;color:var(--muted);padding:0 max(5vw,16px) 36px}
+footer code{font-family:"JetBrains Mono",monospace}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+@media(max-width:560px){.chaos{grid-template-columns:1fr}.tile .v{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <nav aria-label="Navigation"><b>florian@prod</b><a href="#live">En direct</a><a href="#archi">Architecture</a><a href="#projets">Projets</a><a href="#shell">Terminal</a><a href="#contact">Contact</a></nav>
+  <h1>Ce site tourne en prod. La mienne.</h1>
+  <p class="lede">Je suis Florian Jeandenans, ingénieur systèmes et SRE. Plutôt qu'un CV, voici un cluster Kubernetes que j'ai monté chez moi : trois VM KVM, déployées par Terraform et Ansible, livrées par Argo CD, surveillées par VictoriaMetrics. Tout ce qui suit est réel. Vous pouvez même le casser.</p>
+  <div class="cta"><a class="hbtn" href="#live">Casser un pod</a><a class="hbtn alt" href="#shell">Ouvrir le shell <code>$ ssh florian@prod</code></a></div>
+  <div class="served" id="served"><span class="pulse"></span><span>connexion au cluster…</span></div>
+</div></header>
+
+<main>
+<section class="band" id="live" aria-label="Tableau de bord en direct"><div class="wrap">
+  <div class="panel">
+    <div class="pbar"><span>kubectl get --watch · namespace portfolio</span><span class="mode" id="mode"></span></div>
+    <div class="grid">
+      <div class="tile"><div class="k">Trafic</div><div class="v" id="rps">–</div><div class="s">requêtes / s, 30 dernières min</div><svg id="spark" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div class="tile"><div class="k">Latence p95</div><div class="v" id="p95">–</div><div class="s" id="err">taux d'erreur –</div></div>
+      <div class="tile"><div class="k">SLO 99,9 % · 30 jours</div><div class="v" id="avail">–</div><div class="s" id="budget">budget d'erreur –</div><div class="meter" id="budgetm"><i style="width:0"></i></div></div>
+      <div class="tile"><div class="k">Dernier déploiement</div><div class="v" id="sha">–</div><div class="s" id="built">GitHub Actions → Argo CD</div></div>
+    </div>
+    <div class="cols">
+      <div><p class="sub">Nœuds k3s (VM KVM)</p><div class="nodes" id="nodes"></div></div>
+      <div><p class="sub">Pods du site</p><table aria-label="Pods"><thead><tr><th>nom</th><th>nœud</th><th>état</th><th>âge</th></tr></thead><tbody id="pods"></tbody></table></div>
+    </div>
+    <div class="chaos">
+      <button type="button" id="chaosBtn">Casser un pod</button>
+      <div>
+        <p>Le bouton évince un pod au hasard. Kubernetes doit le recréer, et le site doit continuer à répondre pendant ce temps. Le PodDisruptionBudget m'empêche, moi comme vous, de faire tomber plus d'un pod à la fois.</p>
+        <div id="log" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="errs" id="errs" hidden></div>
+  </div>
+</div></section>
+
+<section class="band" id="shell" aria-label="Terminal interactif"><div class="wrap">
+  <div class="shellhead"><div><h2>Ou passez par le shell</h2><p class="lead" style="margin:0">Le même portfolio, comme un serveur qu'on découvre en SSH. Tapez <code>help</code>, ou <code>status</code> et <code>chaos</code> pour piloter ce cluster depuis la ligne de commande.</p></div><a class="btn" href="terminal.html">Plein écran</a></div>
+  <iframe src="terminal.html#embed" title="Terminal interactif du portfolio" loading="lazy" class="shellframe"></iframe>
+</div></section>
+
+<section class="band" id="archi"><div class="wrap">
+  <h2>Comment c'est construit</h2>
+  <p class="lead">La même démarche que pour l'hébergement critique que j'exploite au travail, à l'échelle d'un serveur perso. Le code est public : chaque brique ci-dessous est un dossier du dépôt.</p>
+  <div class="arch">
+    <div><h3>Infrastructure as Code</h3><p>Terraform (provider libvirt) crée trois VM Debian sur mon hyperviseur KVM, disques sur ZFS. Cloud-init les prépare.</p><div class="tags"><span>Terraform</span><span>KVM</span><span>ZFS</span></div></div>
+    <div><h3>Cluster</h3><p>Ansible installe k3s en haute dispo : trois nœuds control-plane avec etcd embarqué. Un nœud peut tomber sans que le cluster perde le quorum.</p><div class="tags"><span>Ansible</span><span>k3s</span><span>etcd</span></div></div>
+    <div><h3>GitOps</h3><p>Un push construit l'image dans GitHub Actions, met à jour le tag dans Git, et Argo CD synchronise le cluster. Aucun kubectl apply à la main.</p><div class="tags"><span>GitHub Actions</span><span>Argo CD</span><span>Kustomize</span></div></div>
+    <div><h3>Exposition</h3><p>Aucun port ouvert chez moi : un Cloudflare Tunnel sort du cluster vers Cloudflare, qui sert le trafic en HTTPS.</p><div class="tags"><span>Cloudflare Tunnel</span><span>Zero Trust</span></div></div>
+    <div><h3>Observabilité</h3><p>VictoriaMetrics collecte les métriques des nœuds et du site. Ce tableau de bord interroge la même base que mes alertes.</p><div class="tags"><span>VictoriaMetrics</span><span>Grafana</span><span>vmalert</span></div></div>
+    <div><h3>Vue de l'extérieur</h3><p>Un petit VPS sonde le site depuis Internet. C'est lui qui fait foi pour le SLO : si ma box tombe, il le voit.</p><div class="tags"><span>blackbox</span><span>SLO</span></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="projets" style="padding-top:0"><div class="wrap">
+  <h2>Ce que je fais en production</h2>
+  <p class="lead">Depuis 2022 chez SKINsoft, j'exploite une centaine de serveurs physiques et environ 300 VM pour des hébergements critiques. Les sujets dont je suis le plus fier :</p>
+  <div class="cards">
+    <article class="card"><div class="num">01</div><h3>Cluster Elasticsearch</h3><p>Mise en place et gestion d'un cluster Elasticsearch de production.</p>
+      <ul><li>Dimensionnement, réplication et placement des shards</li><li>Sauvegardes par snapshots et restauration testée</li><li>Montées de version sans interruption, nœud par nœud</li></ul>
+      <div class="tags"><span>Elasticsearch</span><span>KVM</span><span>Ansible</span></div></article>
+    <article class="card"><div class="num">02</div><h3>De Nagios à VictoriaMetrics</h3><p>La supervision de tout le parc, et sa modernisation.</p>
+      <ul><li>Checks, alertes et escalades Nagios / Naemon sur ~400 machines</li><li>Passage aux métriques : VictoriaMetrics et Grafana</li><li>Le tableau de bord ci-dessus utilise la même stack</li></ul>
+      <div class="tags"><span>Nagios</span><span>Naemon</span><span>VictoriaMetrics</span><span>Grafana</span></div></article>
+    <article class="card"><div class="num">03</div><h3>Stockage objet MinIO</h3><p>Un cluster MinIO de 4 nœuds × 4 disques en erasure coding.</p>
+      <ul><li>Tolérance à la perte de disques et de nœuds</li><li>Politiques de cycle de vie et de rétention</li><li>Étude de migration vers RustFS</li></ul>
+      <div class="tags"><span>MinIO</span><span>S3</span><span>RustFS</span></div></article>
+    <article class="card"><div class="num">04</div><h3>Le Manager</h3><p>L'application interne de gestion du parc, développée à deux.</p>
+      <ul><li><span class="ph" title="À préciser par Florian">Inventaire des serveurs, VM et clients hébergés</span></li><li>Back Symfony, front Vue.js</li></ul>
+      <div class="tags"><span>Symfony</span><span>Vue.js</span><span>PHP</span></div></article>
+    <article class="card"><div class="num">05</div><h3>IA et RAG</h3><p>Mise en service d'un serveur d'inférence et premiers usages internes.</p>
+      <ul><li>Serveur 2× NVIDIA L40S, modèles servis en local</li><li>RAG sur la documentation et les logs d'exploitation</li><li><span class="ph" title="À préciser par Florian">Assistant d'analyse d'incidents</span></li></ul>
+      <div class="tags"><span>LLM</span><span>RAG</span><span>GPU</span></div></article>
+    <article class="card"><div class="num">06</div><h3>Sauvegardes avec restic</h3><p>Des sauvegardes chiffrées, dédupliquées, et surtout restaurables.</p>
+      <ul><li><span class="ph" title="À préciser par Florian">Sauvegardes chiffrées et dédupliquées vers un stockage S3</span></li><li>Rétention et purge automatisées</li><li>Tests de restauration réguliers : une sauvegarde non testée n'existe pas</li></ul>
+      <div class="tags"><span>restic</span><span>S3</span><span>Ansible</span></div></article>
+    <article class="card"><div class="num">07</div><h3>Stockage distribué MooseFS</h3><p>Un système de fichiers distribué pour les données partagées du parc.</p>
+      <ul><li><span class="ph" title="À préciser par Florian">Master, chunkservers et réplication des chunks</span></li><li>Tolérance à la perte d'un serveur de stockage</li></ul>
+      <div class="tags"><span>MooseFS</span><span>stockage distribué</span></div></article>
+  </div>
+  <div class="more">
+    <div><b>Parc de virtualisation</b><span>100 serveurs, ~300 VM KVM / libvirt sur Debian, déployés avec Ansible.</span></div>
+    <div><b>Mini-datacenter</b><span>Conçu de A à Z : baie, onduleur, serveurs, réseau.</span></div>
+    <div><b>Réseau haute dispo</b><span>pfSense HA (CARP), VLAN, PKI interne, Squid, VPN.</span></div>
+    <div><b>Kubernetes pour la CI</b><span>Cluster piloté par Argo CD qui exécute les tests e2e.</span></div>
+    <div><b>ISO 27001</b><span>Preuves de patch (Wazuh, Ansible), DLP, gestion des changements.</span></div>
+  </div>
+</div></section>
+
+
+<section class="band" id="contact" style="padding-top:0"><div class="wrap">
+  <h2>Me contacter</h2>
+  <p class="lead">Je cherche un poste d'ingénieur systèmes ou de SRE, secteur Genève et Haute-Savoie.</p>
+  <div class="contact">
+    <a href="mailto:florianjeandenans@thrallweb.fr">florianjeandenans@thrallweb.fr</a>
+    <a href="https://www.linkedin.com/in/florian-jeandenans" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/flo2517" rel="noopener">GitHub</a>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Servi par <code id="foot">…</code>. Pas de cookie, pas de traceur : les seules métriques sont celles du tableau de bord.</div></footer>
+
+<script src="sim.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fr=(n,d=1)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const age=t=>{const s=Math.max(0,(Date.now()-new Date(t))/1000);return s<90?Math.round(s)+'s':s<5400?Math.round(s/60)+'m':s<172800?Math.round(s/3600)+'h':Math.round(s/86400)+'j'};
+
+let simulated=false;
+async function api(path,opt={}){
+  if(!simulated){
+    try{
+      const r=await fetch(path,{...opt,signal:AbortSignal.timeout(4000)});
+      if(r.headers.get('content-type')?.includes('json'))return{status:r.status,body:await r.json()};
+      throw new Error('pas de JSON');
+    }catch(e){simulated=true}
+  }
+  const sim=window.portfolioSim;return path==='/api/status'?{status:200,body:sim.status()}:sim.chaos();
+}
+
+/* ---- Rendu ---- */
+let prev=null,incident=null;
+const log=(html,cls='')=>{const d=document.createElement('div');d.innerHTML=`<span class="t">${new Date().toLocaleTimeString('fr-FR')}</span> <span class="${cls}">${html}</span>`;$('log').appendChild(d);$('log').scrollTop=1e6};
+const podState=p=>p.phase==='Running'&&!p.ready?'NotReady':p.phase;
+
+function spark(vals){
+  if(!vals?.length)return'';
+  const max=Math.max(...vals,0.1),n=vals.length-1||1;
+  const pts=vals.map((v,i)=>`${(i/n*100).toFixed(2)},${(32-v/max*30).toFixed(2)}`).join(' ');
+  return `<polyline points="0,34 ${pts} 100,34" fill="rgba(122,162,255,.15)" stroke="none"/><polyline points="${pts}" fill="none" stroke="#7aa2ff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+}
+
+function render(s){
+  $('mode').innerHTML=s.mode==='live'?'<span class="badge b-live">live</span>':'<span class="badge b-demo">aperçu simulé</span>';
+  $('served').innerHTML=`<span class="pulse"></span><span>${s.mode==='live'?`cette page vous a été servie par ${esc(s.served_by.pod)} sur ${esc(s.served_by.node)}`:'aperçu simulé : en prod, ici s\'affiche le pod qui vous a servi'}</span>`;
+  $('foot').textContent=`${s.served_by.pod} @ ${s.served_by.node}`;
+  const t=s.traffic;
+  $('rps').textContent=fr(t.rps,2);
+  $('spark').innerHTML=spark(t.spark);
+  $('p95').textContent=t.p95_ms?fr(t.p95_ms,0)+' ms':'–';
+  $('err').textContent=`taux d'erreur ${fr(t.error_rate*100,2)} % (5 min)`;
+  $('avail').textContent=fr(s.slo.availability*100,3)+' %';
+  $('budget').textContent=`budget d'erreur restant : ${fr(s.slo.budget_left*100,0)} %`;
+  const bm=$('budgetm');bm.className='meter'+(s.slo.budget_left<.25?' bad':s.slo.budget_left<.5?' warn':'');bm.firstChild.style.width=(s.slo.budget_left*100)+'%';
+  $('sha').textContent=(s.deploy.sha||'dev').slice(0,7);
+  $('built').textContent=s.deploy.built_at?`construit il y a ${age(s.deploy.built_at)}, livré par Argo CD`:'GitHub Actions → Argo CD';
+
+  $('nodes').innerHTML=s.nodes.map(n=>{
+    const ps=s.pods.filter(p=>p.node===n.name);
+    return `<div class="node"><b>${esc(n.name)}</b> <span class="${n.ready?'st-Running':'st-Terminating'}">${n.ready?'Ready':'NotReady'}</span>
+      <div class="row"><span>cpu</span><span>${fr(n.cpu*100,0)} %</span></div><div class="meter"><i style="width:${n.cpu*100}%"></i></div>
+      <div class="row"><span>mém</span><span>${fr(n.mem*100,0)} %</span></div><div class="meter"><i style="width:${n.mem*100}%"></i></div>
+      <div class="dots" title="pods du site sur ce nœud">${ps.map(p=>`<i class="${p.phase==='Terminating'?'term':p.ready?'':'pending'}"></i>`).join('')}</div></div>`}).join('');
+
+  const known=new Set((prev?.pods||[]).map(p=>p.name));
+  $('pods').innerHTML=s.pods.map(p=>{const st=podState(p);return `<tr class="${prev&&!known.has(p.name)?'new':''}"><td title="${esc(p.name)}">${esc(p.name)}</td><td>${esc(p.node||'–')}</td><td class="st-${st}">${st}</td><td>${age(p.started)}</td></tr>`}).join('');
+
+  if(s.errors?.length){$('errs').hidden=false;$('errs').textContent='Données partielles : '+s.errors.length+' source(s) injoignable(s). Le site, lui, répond.'}else $('errs').hidden=true;
+  diff(s);prev=s;
+}
+
+/* Raconte l'incident en comparant deux relevés successifs. */
+function diff(s){
+  if(!prev||!incident)return;
+  const before=new Map(prev.pods.map(p=>[p.name,p])),sec=()=>fr((Date.now()-incident.t0)/1000,1)+' s';
+  for(const p of s.pods){
+    const o=before.get(p.name);
+    if(!o)log(`+ ${esc(p.name)} planifié sur ${esc(p.node||'?')} (${sec()})`,'w');
+    else if(!o.ready&&p.ready)log(`✓ ${esc(p.name)} prêt, reçoit du trafic (${sec()})`,'ok');
+    else if(o.phase!=='Terminating'&&p.phase==='Terminating')log(`✗ ${esc(p.name)} en arrêt`,'bad');
+  }
+  for(const o of prev.pods)if(!s.pods.some(p=>p.name===o.name))log(`- ${esc(o.name)} supprimé (${sec()})`,'d');
+  const healthy=s.pods.filter(p=>p.ready&&p.phase==='Running').length>=3&&!s.pods.some(p=>p.phase!=='Running'||!p.ready);
+  if(healthy&&Date.now()-incident.t0>1500){
+    const ok=incident.ok,ko=incident.ko;
+    log(`Rétabli en ${sec()}. Pendant l'incident, ${ok} requête${ok>1?'s':''} sur ${ok+ko} ont abouti depuis votre navigateur.`,ko?'bad':'ok');
+    incident=null;$('chaosBtn').disabled=false;
+  }
+}
+
+/* Pendant l'incident, le navigateur sonde le site pour prouver qu'il reste disponible. */
+async function probe(){
+  while(incident){
+    try{if(simulated)incident.ok++;else{const r=await fetch('/healthz',{cache:'no-store',signal:AbortSignal.timeout(2000)});r.ok?incident.ok++:incident.ko++}}catch{incident&&incident.ko++}
+    await new Promise(r=>setTimeout(r,500));
+  }
+}
+
+$('chaosBtn').addEventListener('click',async()=>{
+  const b=$('chaosBtn');b.disabled=true;
+  const r=await api('/api/chaos',{method:'POST'});
+  if(r.status===202){
+    incident={t0:Date.now(),ok:0,ko:0};
+    log(`kubectl evict ${esc(r.body.victim)} : éviction acceptée`,'bad');probe();poll();
+    setTimeout(()=>{if(incident){log('Toujours pas rétabli après 90 s : là, j\'aurais reçu une alerte.','bad');incident=null;b.disabled=false}},90000);
+  }else{log(esc(r.body.message||'refusé'),'w');setTimeout(()=>b.disabled=false,3000)}
+});
+
+let timer;
+async function poll(){
+  clearTimeout(timer);
+  try{const r=await api('/api/status');render(r.body)}catch(e){$('errs').hidden=false;$('errs').textContent='Statut indisponible : '+e.message}
+  timer=setTimeout(poll,incident?1000:document.hidden?15000:3000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+poll();
+}
+</script>
+</body>
+</html>

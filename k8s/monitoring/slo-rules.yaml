@@ -1,0 +1,45 @@
+# SLO : 99,9 % de disponibilité sur 30 jours (budget : ~43 min d'indisponibilité).
+# Alertes multi-fenêtres sur le taux de consommation du budget (méthode du SRE workbook Google).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: portfolio-slo
+spec:
+  groups:
+    - name: portfolio-slo.recording
+      interval: 30s
+      rules:
+        - record: portfolio:error_ratio:rate5m
+          expr: sum(rate(portfolio_http_requests_total{code=~"5.."}[5m])) / sum(rate(portfolio_http_requests_total[5m]))
+        - record: portfolio:error_ratio:rate30m
+          expr: sum(rate(portfolio_http_requests_total{code=~"5.."}[30m])) / sum(rate(portfolio_http_requests_total[30m]))
+        - record: portfolio:error_ratio:rate1h
+          expr: sum(rate(portfolio_http_requests_total{code=~"5.."}[1h])) / sum(rate(portfolio_http_requests_total[1h]))
+        - record: portfolio:error_ratio:rate6h
+          expr: sum(rate(portfolio_http_requests_total{code=~"5.."}[6h])) / sum(rate(portfolio_http_requests_total[6h]))
+    - name: portfolio-slo.alerts
+      rules:
+        - alert: PortfolioErrorBudgetFastBurn
+          expr: portfolio:error_ratio:rate1h > (14.4 * 0.001) and portfolio:error_ratio:rate5m > (14.4 * 0.001)
+          for: 2m
+          labels: { severity: page }
+          annotations:
+            summary: "Le site brûle son budget d'erreur 14× trop vite (2 % du budget mensuel en 1 h)"
+        - alert: PortfolioErrorBudgetSlowBurn
+          expr: portfolio:error_ratio:rate6h > (6 * 0.001) and portfolio:error_ratio:rate30m > (6 * 0.001)
+          for: 15m
+          labels: { severity: ticket }
+          annotations:
+            summary: "Consommation lente mais soutenue du budget d'erreur"
+        - alert: PortfolioExternalProbeDown
+          expr: avg_over_time(probe_success{job="portfolio-external"}[5m]) < 0.8
+          for: 3m
+          labels: { severity: page }
+          annotations:
+            summary: "Le VPS externe n'arrive plus à joindre le site"
+        - alert: PortfolioReplicasDegraded
+          expr: kube_deployment_status_replicas_available{namespace="portfolio",deployment="portfolio"} < 3
+          for: 5m
+          labels: { severity: ticket }
+          annotations:
+            summary: "Moins de 3 pods disponibles depuis 5 min (le chaos se répare normalement en moins de 30 s)"

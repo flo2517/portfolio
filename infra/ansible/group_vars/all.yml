@@ -1,0 +1,10 @@
+# Version de k3s : canal mineur épinglé, les patchs suivent.
+k3s_channel: v1.34
+k3s_api_ip: "{{ hostvars[groups['k3s'][0]].ansible_host }}"
+# Jeton du cluster : à mettre dans group_vars/vault.yml chiffré (ansible-vault).
+# k3s_token: "..."
+# cloudflared_tunnel_token: "..."
+
+argocd_version: v3.2.5          # vérifier la dernière 3.x avant d'installer
+gitops_repo_url: https://github.com/flo2517/portfolio.git   # SUPPOSITION : dépôt public à créer
+gitops_revision: main

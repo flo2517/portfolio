@@ -1,0 +1,15 @@
+alerting:
+  email:
+    from: ${SMTP_USER}
+    username: ${SMTP_USER}
+    password: ${SMTP_PASSWORD}
+    host: ${SMTP_HOST}
+    port: 587
+    to: ${ALERT_EMAIL}
+endpoints:
+  - name: portfolio
+    url: https://${DOMAIN}/healthz
+    interval: 30s
+    conditions: ["[STATUS] == 200", "[BODY] == ok", "[RESPONSE_TIME] < 2000"]
+    alerts:
+      - { type: email, failure-threshold: 4, success-threshold: 2, send-on-resolved: true }

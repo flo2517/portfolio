@@ -1,0 +1,3 @@
+# ansible-vault create group_vars/vault.yml
+k3s_token: "générer avec: openssl rand -hex 32"
+cloudflared_tunnel_token: "jeton du tunnel (Cloudflare Zero Trust > Networks > Tunnels)"

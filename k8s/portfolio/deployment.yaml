@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portfolio
+  labels: { app.kubernetes.io/name: portfolio }
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # jamais moins de 3 pods prêts pendant un déploiement
+  selector:
+    matchLabels: { app.kubernetes.io/name: portfolio }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: portfolio }
+    spec:
+      serviceAccountName: portfolio
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      # Un pod par nœud : la perte d'une VM ne coûte qu'un tiers de la capacité
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: portfolio }
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: portfolio
+          image: ghcr.io/flo2517/portfolio
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+            - { name: POD_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+            - { name: NODE_NAME, valueFrom: { fieldRef: { fieldPath: spec.nodeName } } }
+            - { name: VM_URL, value: "http://vmsingle-vmks.monitoring.svc:8428" }
+            - { name: REPO_URL, value: "https://github.com/flo2517/portfolio" }
+            - { name: CHAOS_COOLDOWN, value: "45s" }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 2
+            failureThreshold: 1
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          lifecycle:
+            preStop:   # laisse le temps aux endpoints de se mettre à jour avant l'arrêt
+              sleep: { seconds: 3 }
+          resources:
+            requests: { cpu: 20m, memory: 24Mi }
+            limits: { memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }

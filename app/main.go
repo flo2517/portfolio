@@ -1,0 +1,177 @@
+// Backend du portfolio « en prod ».
+// Sert le site statique, expose /metrics (format Prometheus) et une petite API :
+//
+//	GET  /api/status  état live : nœuds, pods, trafic, latence, SLO, dernier déploiement
+//	POST /api/chaos   évince un pod du site via l'API Eviction (respecte le PodDisruptionBudget)
+//
+// Uniquement la bibliothèque standard : image minuscule, rien à mettre à jour.
+package main
+
+import (
+	"context"
+	"embed"
+	"encoding/json"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"os"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed web
+var webFS embed.FS
+
+type config struct {
+	Port          string
+	VMURL         string // API Prometheus de VictoriaMetrics (vmsingle)
+	Namespace     string
+	PodName       string
+	NodeName      string
+	AppSelector   string
+	GitSHA        string
+	BuildTime     string
+	ChaosCooldown time.Duration
+	Demo          bool // hors cluster : données simulées
+}
+
+func env(k, def string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return def
+}
+
+func loadConfig() config {
+	cd, err := time.ParseDuration(env("CHAOS_COOLDOWN", "45s"))
+	if err != nil {
+		cd = 45 * time.Second
+	}
+	return config{
+		Port:          env("PORT", "8080"),
+		VMURL:         strings.TrimRight(env("VM_URL", "http://vmsingle-vmks.monitoring.svc:8428"), "/"),
+		Namespace:     env("POD_NAMESPACE", "portfolio"),
+		PodName:       env("POD_NAME", "local"),
+		NodeName:      env("NODE_NAME", "local"),
+		AppSelector:   env("APP_SELECTOR", "app.kubernetes.io/name=portfolio"),
+		GitSHA:        env("GIT_SHA", "dev"),
+		BuildTime:     env("BUILD_TIME", ""),
+		ChaosCooldown: cd,
+		Demo:          env("DEMO", "") == "1" || os.Getenv("KUBERNETES_SERVICE_HOST") == "",
+	}
+}
+
+func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	cfg := loadConfig()
+	started := time.Now()
+
+	var src statusSource
+	if cfg.Demo {
+		src = newDemoSource(cfg)
+		slog.Info("mode démo : données simulées (pas de cluster détecté)")
+	} else {
+		kc, err := newKubeClient()
+		if err != nil {
+			slog.Error("client kubernetes", "err", err)
+			os.Exit(1)
+		}
+		src = &liveSource{cfg: cfg, kube: kc, vm: &vmClient{base: cfg.VMURL, http: &http.Client{Timeout: 3 * time.Second}}}
+	}
+	cache := &statusCache{src: src, ttl: 2 * time.Second}
+	chaos := &chaosGuard{cooldown: cfg.ChaosCooldown}
+
+	static, _ := fs.Sub(webFS, "web")
+	mux := http.NewServeMux()
+	mux.Handle("GET /", cacheStatic(http.FileServerFS(static)))
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, _ *http.Request) {
+		if time.Since(started) < 2*time.Second { // laisse le temps au cache de chauffer
+			http.Error(w, "warming up", http.StatusServiceUnavailable)
+			return
+		}
+		w.Write([]byte("ready"))
+	})
+	mux.Handle("GET /metrics", metricsHandler())
+	mux.HandleFunc("GET /api/status", func(w http.ResponseWriter, r *http.Request) {
+		st, err := cache.get(r.Context())
+		if err != nil {
+			slog.Warn("status", "err", err)
+		}
+		st.ServedBy = Served{Pod: cfg.PodName, Node: cfg.NodeName}
+		writeJSON(w, http.StatusOK, st)
+	})
+	mux.HandleFunc("POST /api/chaos", func(w http.ResponseWriter, r *http.Request) {
+		res, code := chaos.run(r.Context(), src, clientIP(r))
+		if code == http.StatusAccepted {
+			cache.invalidate()
+		}
+		writeJSON(w, code, res)
+	})
+
+	srv := &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           securityHeaders(instrument(mux)),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+	slog.Info("écoute", "port", cfg.Port, "pod", cfg.PodName, "sha", cfg.GitSHA)
+	if err := srv.ListenAndServe(); err != nil {
+		slog.Error("serveur", "err", err)
+		os.Exit(1)
+	}
+}
+
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(v)
+}
+
+func clientIP(r *http.Request) string {
+	if ip := r.Header.Get("CF-Connecting-IP"); ip != "" { // Cloudflare Tunnel
+		return ip
+	}
+	return strings.Split(r.RemoteAddr, ":")[0]
+}
+
+func cacheStatic(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=60")
+		h.ServeHTTP(w, r)
+	})
+}
+
+func securityHeaders(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hd := w.Header()
+		hd.Set("X-Content-Type-Options", "nosniff")
+		hd.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		hd.Set("X-Frame-Options", "SAMEORIGIN")
+		h.ServeHTTP(w, r)
+	})
+}
+
+// statusCache évite qu'un pic de visiteurs ne se transforme en pic de requêtes PromQL.
+type statusCache struct {
+	src statusSource
+	ttl time.Duration
+	mu  sync.Mutex
+	at  time.Time
+	val Status
+	err error
+}
+
+func (c *statusCache) get(ctx context.Context) (Status, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if time.Since(c.at) < c.ttl {
+		return c.val, c.err
+	}
+	c.val, c.err = c.src.Status(ctx)
+	c.at = time.Now()
+	return c.val, c.err
+}
+
+func (c *statusCache) invalidate() { c.mu.Lock(); c.at = time.Time{}; c.mu.Unlock() }

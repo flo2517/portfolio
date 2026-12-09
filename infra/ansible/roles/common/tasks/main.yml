@@ -1,0 +1,35 @@
+- name: Paquets de base
+  ansible.builtin.apt:
+    name: [unattended-upgrades, chrony, jq, htop]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Mises à jour de sécurité automatiques
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    mode: "0644"
+
+- name: Pas de swap (kubelet)
+  ansible.builtin.command: swapoff -a
+  changed_when: false
+
+- name: Modules noyau
+  community.general.modprobe:
+    name: "{{ item }}"
+    persistent: present
+  loop: [br_netfilter, overlay]
+
+- name: Sysctl réseau et inotify
+  ansible.posix.sysctl:
+    name: "{{ item.k }}"
+    value: "{{ item.v }}"
+    sysctl_file: /etc/sysctl.d/90-k3s.conf
+  loop:
+    - { k: net.ipv4.ip_forward, v: "1" }
+    - { k: net.bridge.bridge-nf-call-iptables, v: "1" }
+    - { k: fs.inotify.max_user_instances, v: "8192" }
+    - { k: fs.inotify.max_user_watches, v: "524288" }

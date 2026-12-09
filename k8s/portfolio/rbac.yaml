@@ -1,0 +1,40 @@
+# Droits minimaux du site : lire ses pods, en évincer un (soumis au PDB), lire les nœuds.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: portfolio
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: portfolio-chaos
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+  - apiGroups: [""]
+    resources: [pods/eviction]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: portfolio-chaos
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: portfolio-chaos }
+subjects: [{ kind: ServiceAccount, name: portfolio, namespace: portfolio }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: portfolio-read-nodes
+rules:
+  - apiGroups: [""]
+    resources: [nodes]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: portfolio-read-nodes
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: portfolio-read-nodes }
+subjects: [{ kind: ServiceAccount, name: portfolio, namespace: portfolio }]

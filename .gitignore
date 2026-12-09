@@ -1,0 +1,7 @@
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
+infra/ansible/group_vars/vault.yml
+infra/ansible/inventory/hosts.yml
+infra/vps/.env

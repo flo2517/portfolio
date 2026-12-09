@@ -1,0 +1,4 @@
+# Copier en terraform.tfvars (ignoré par git).
+ssh_public_key = "ssh-ed25519 AAAA... florian@poste"
+# libvirt_uri  = "qemu+ssh://florian@mon-serveur/system"
+# pool_path    = "/zpool1/libvirt/portfolio"

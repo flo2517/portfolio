@@ -1,0 +1,11 @@
+version: 2
+ethernets:
+  primary:
+    match:
+      name: "en*"
+    addresses: [${ip}/${prefix}]
+    routes:
+      - to: default
+        via: ${gateway}
+    nameservers:
+      addresses: [${gateway}, 1.1.1.1]
