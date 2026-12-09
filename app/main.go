@@ -2,6 +2,7 @@
 // Sert le site statique, expose /metrics (format Prometheus) et une petite API :
 //
 //	GET  /api/status  état live : nœuds, pods, trafic, latence, SLO, dernier déploiement
+//	GET  /api/live/{top,pods,vms,probe,deploys}  données réelles des commandes du terminal (live.go)
 //	POST /api/chaos?pod=X   évince le pod X qui a servi le visiteur (sinon celui qui répond), via l'API Eviction (respecte le PodDisruptionBudget)
 //
 // Uniquement la bibliothèque standard : image minuscule, rien à mettre à jour.
@@ -70,6 +71,7 @@ func main() {
 	started := time.Now()
 
 	var src statusSource
+	live := &liveAPI{cfg: cfg, gh: newGHClient(env("REPO_URL", "https://github.com/flo2517/portfolio")), memo: map[string]memoEntry{}}
 	if cfg.Demo {
 		src = newDemoSource(cfg)
 		slog.Info("mode démo : données simulées (pas de cluster détecté)")
@@ -79,7 +81,9 @@ func main() {
 			slog.Error("client kubernetes", "err", err)
 			os.Exit(1)
 		}
-		src = &liveSource{cfg: cfg, kube: kc, vm: &vmClient{base: cfg.VMURL, http: &http.Client{Timeout: 3 * time.Second}}}
+		vm := &vmClient{base: cfg.VMURL, http: &http.Client{Timeout: 3 * time.Second}}
+		src = &liveSource{cfg: cfg, kube: kc, vm: vm}
+		live.vm = vm
 	}
 	cache := &statusCache{src: src, ttl: 2 * time.Second}
 	chaos := &chaosGuard{cooldown: cfg.ChaosCooldown}
@@ -104,6 +108,7 @@ func main() {
 		st.ServedBy = Served{Pod: cfg.PodName, Node: cfg.NodeName}
 		writeJSON(w, http.StatusOK, st)
 	})
+	mux.Handle("GET /api/live/{what}", live)
 	mux.HandleFunc("POST /api/chaos", func(w http.ResponseWriter, r *http.Request) {
 		res, code := chaos.run(r.Context(), src, clientIP(r), r.URL.Query().Get("pod"))
 		if code == http.StatusAccepted {
