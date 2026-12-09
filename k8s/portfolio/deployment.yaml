@@ -18,6 +18,9 @@ spec:
       automountServiceAccountToken: true
       securityContext:
         runAsNonRoot: true
+        # L'image distroless déclare « nonroot » par son nom : kubelet exige l'UID numérique
+        runAsUser: 65532
+        runAsGroup: 65532
         seccompProfile: { type: RuntimeDefault }
       # Un pod par nœud : la perte d'une VM ne coûte qu'un tiers de la capacité
       topologySpreadConstraints:
