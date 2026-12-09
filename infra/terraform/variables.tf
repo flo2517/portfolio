@@ -4,9 +4,9 @@ variable "libvirt_uri" {
 }
 
 variable "pool_path" {
-  description = "Dossier du pool libvirt. SUPPOSITION : zpool1 est monté sur /zpool1 (la racine md0 est presque pleine)."
+  description = "Dossier du pool libvirt. RAID1 SSD (md127) : etcd supporte mal le SSD unique de zpool1."
   type        = string
-  default     = "/zpool1/libvirt/portfolio"
+  default     = "/home/libvirt/portfolio"
 }
 
 variable "image_url" {

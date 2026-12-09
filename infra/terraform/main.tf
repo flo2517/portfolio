@@ -84,9 +84,16 @@ resource "libvirt_domain" "node" {
     hostname   = each.key
   }
 
+  # Disque en type « file » et non « volume » : avec un disque de type volume,
+  # virt-aa-helper (AppArmor, Debian) n'ajoute pas l'image de base au profil
+  # et qemu ne peut pas ouvrir la chaîne de backing (Permission denied).
   disk {
-    volume_id = libvirt_volume.root[each.key].id
-    scsi      = true
+    file = libvirt_volume.root[each.key].id
+    scsi = true
+  }
+
+  xml {
+    xslt = file("${path.module}/disk-qcow2.xsl")
   }
 
   console {

@@ -1,3 +1,9 @@
+- name: Dossier de configuration k3s
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    mode: "0755"
+
 - name: Configuration k3s
   ansible.builtin.template:
     src: config.yaml.j2

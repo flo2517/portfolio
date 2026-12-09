@@ -17,6 +17,11 @@ secrets-encryption: true
 disable:
   - traefik
   - servicelb
+# etcd sur disques de homelab (qcow2 sur ZFS, ~10 ms par fsync) : délais élargis,
+# sinon le leader tombe à chaque arrivée d'un membre et k3s redémarre en boucle.
+etcd-arg:
+  - "heartbeat-interval=500"
+  - "election-timeout=5000"
 etcd-snapshot-schedule-cron: "0 */6 * * *"
 etcd-snapshot-retention: 20
 kubelet-arg:
