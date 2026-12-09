@@ -2,7 +2,7 @@
 // Sert le site statique, expose /metrics (format Prometheus) et une petite API :
 //
 //	GET  /api/status  état live : nœuds, pods, trafic, latence, SLO, dernier déploiement
-//	POST /api/chaos   évince un pod du site via l'API Eviction (respecte le PodDisruptionBudget)
+//	POST /api/chaos   évince le pod qui répond, via l'API Eviction (respecte le PodDisruptionBudget)
 //
 // Uniquement la bibliothèque standard : image minuscule, rien à mettre à jour.
 package main
@@ -15,8 +15,10 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -115,11 +117,23 @@ func main() {
 		Handler:           securityHeaders(instrument(mux)),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
+	// Arrêt propre : sur SIGTERM (éviction, rollout), on termine les requêtes en cours
+	// au lieu de les couper. C'est ce qui permet au bouton chaos de viser ce pod-ci.
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+	defer stop()
+	go func() {
+		<-ctx.Done()
+		slog.Info("arrêt demandé, fin des requêtes en cours")
+		sctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		srv.Shutdown(sctx)
+	}()
 	slog.Info("écoute", "port", cfg.Port, "pod", cfg.PodName, "sha", cfg.GitSHA)
-	if err := srv.ListenAndServe(); err != nil {
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		slog.Error("serveur", "err", err)
 		os.Exit(1)
 	}
+	slog.Info("arrêté proprement")
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {

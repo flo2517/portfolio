@@ -17,7 +17,7 @@ return (()=>{
     },
     chaos(){
       if(pods.some(p=>p.phase!=='Running'||!p.ready))return{status:409,body:{message:'le cluster est déjà en train de se réparer, réessayez dans quelques secondes'}};
-      const v=pods[Math.floor(Math.random()*pods.length)];v.phase='Terminating';v.ready=false;v.t=Date.now();
+      const v=pods.find(p=>p.ready);v.phase='Terminating';v.ready=false;v.t=Date.now();
       const n=[...nodes].sort((a,b)=>pods.filter(p=>p.node===a&&p.phase!=='Terminating').length-pods.filter(p=>p.node===b&&p.phase!=='Terminating').length)[0];
       pods.push({name:'portfolio-7c9f6d-'+id(),node:n,phase:'Pending',ready:false,restarts:0,started:new Date().toISOString(),t:Date.now()});
       return{status:202,body:{ok:true,victim:v.name}};

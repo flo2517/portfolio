@@ -58,5 +58,5 @@ func (g *chaosGuard) run(ctx context.Context, src statusSource, ip string) (chao
 	}
 	chaosTotal.Add(1)
 	slog.Info("chaos: pod évincé", "victim", victim, "ip", ip)
-	return chaosResult{OK: true, Victim: victim, StartedAt: now, Message: "pod évincé, Kubernetes le recrée"}, http.StatusAccepted
+	return chaosResult{OK: true, Victim: victim, StartedAt: now, Message: "vous venez d'évincer le pod qui vous a servi cette page, Kubernetes le recrée"}, http.StatusAccepted
 }

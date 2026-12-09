@@ -183,21 +183,20 @@ func (s *liveSource) Evict(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var candidates []string
-	ready := 0
+	ready, self := 0, false
 	for _, p := range pods {
 		if p.Ready && p.Phase == "Running" {
 			ready++
-			if p.Name != s.cfg.PodName { // on ne se tire pas dans le pied pendant la réponse
-				candidates = append(candidates, p.Name)
-			}
+			self = self || p.Name == s.cfg.PodName
 		}
 	}
-	if ready < len(pods) || ready < 3 || len(candidates) == 0 {
+	if ready < len(pods) || ready < 3 || !self {
 		return "", errHealing
 	}
-	victim := candidates[rand.IntN(len(candidates))]
-	return victim, s.kube.evict(ctx, s.cfg.Namespace, victim)
+	// Le pod qui sert la requête s'évince lui-même : le visiteur casse « son » pod.
+	// La réponse part tout de suite ; le preStop (3 s) puis l'arrêt propre sur SIGTERM
+	// laissent le temps aux Endpoints de basculer vers les deux autres pods.
+	return s.cfg.PodName, s.kube.evict(ctx, s.cfg.Namespace, s.cfg.PodName)
 }
 
 var errHealing = errors.New("le cluster est déjà en train de se réparer, réessayez dans quelques secondes")

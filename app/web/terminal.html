@@ -332,7 +332,7 @@ def('status','état live du cluster qui sert ce site',async()=>{
 def('chaos','casser un pod du site (pour de vrai)',async()=>{
   const r=await liveApi('/api/chaos',{method:'POST'});
   if(r.status!==202){print(esc(r.body.message),'y');return}
-  print(`<span class="c">pod/${esc(r.body.victim)} evicted</span>`);
+  print(`<span class="c">pod/${esc(r.body.victim)} evicted</span> <span class="d">(c'est le pod qui vous répondait)</span>`);
   const t0=Date.now();
   for(let i=0;i<60&&!cancel;i++){
     await sleep(1000);
