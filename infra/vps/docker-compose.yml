@@ -2,14 +2,20 @@
 #  - blackbox_exporter sonde https://thrallweb.fr/healthz toutes les 30 s
 #  - vmagent envoie probe_success au cluster (job="portfolio-external") : c'est la source du SLO public
 #  - gatus alerte de son côté, car si ma box tombe, les alertes du cluster tombent avec elle
+# Résolveurs publics : le résolveur de l'hébergeur peut garder en cache un NXDOMAIN
+# pendant 30 min après la création d'un enregistrement (vécu avec ingest.).
+x-dns: &dns [1.1.1.1, 9.9.9.9]
+
 services:
   blackbox:
+    dns: *dns
     image: prom/blackbox-exporter:v0.27.0
     restart: unless-stopped
     command: ["--config.file=/etc/blackbox/blackbox.yml"]
     volumes: ["./blackbox.yml:/etc/blackbox/blackbox.yml:ro"]
 
   vmagent:
+    dns: *dns
     image: victoriametrics/vmagent:v1.128.0
     restart: unless-stopped
     environment: [DOMAIN]
@@ -24,6 +30,7 @@ services:
       - vmagent:/data
 
   gatus:
+    dns: *dns
     image: twinproduction/gatus:v5.26.0
     restart: unless-stopped
     environment: [DOMAIN, ALERT_EMAIL, SMTP_HOST, SMTP_USER, SMTP_PASSWORD]
