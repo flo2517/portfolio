@@ -8,6 +8,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - pdb.yaml
+  - hpa.yaml
   - networkpolicy.yaml
 images:
   - name: ghcr.io/flo2517/portfolio

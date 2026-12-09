@@ -73,7 +73,7 @@ footer{font-size:13px;color:var(--muted);padding:0 max(5vw,16px) 32px}
   </section>
 
   <div class="notes">
-    <div><h2>Live</h2><p><b>status</b>, <b>chaos</b>, <b>top</b>, <b>kubectl</b>, <b>virsh</b>, <b>deploy</b>, <b>probe</b>, <b>ping</b>, <b>traceroute</b> et <b>curl</b> lisent le vrai cluster qui sert cette page.</p></div>
+    <div><h2>Live</h2><p><b>status</b>, <b>chaos</b>, <b>load</b>, <b>hpa</b>, <b>logs</b>, <b>top</b>, <b>kubectl</b>, <b>virsh</b>, <b>deploy</b>, <b>probe</b>, <b>ping</b>, <b>traceroute</b> et <b>curl</b> lisent le vrai cluster qui sert cette page.</p></div>
     <div><h2>Rejoué</h2><p>restic, mfscli, mc, rag, nvidia-smi, docker et curl es:9200 reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</p></div>
     <div><h2>Raccourcis</h2><p>Tab complète, ↑ ↓ parcourent l'historique, Ctrl+C ou q arrêtent une commande, Ctrl+L efface. <a href="index.html">Retour au tableau de bord</a>.</p></div>
   </div>
@@ -379,6 +379,41 @@ def('curl','live : curl sur ce site (Elasticsearch : rejoué)',async args=>{
   const ls=o.split('\n');print(esc(ls.slice(0,40).join('\n'))+(ls.length>40?`\n<span class="d">… ${ls.length-40} lignes de plus</span>`:''));
 });
 
+def('load','live : charger le site et regarder l\'autoscaler',async()=>{
+  const r=await fetch('/api/load',{method:'POST'});let d;try{d=await r.json()}catch(e){throw new Error('montée en charge disponible seulement sur le vrai cluster')}
+  if(r.status!==202){const s=d.retry_at?Math.ceil((new Date(d.retry_at)-Date.now())/1000):0;print(esc(d.message||'refusé')+(s>0?` (réessayez dans ${s} s)`:''),'y');if(!d.active)return}
+  else print('<span class="c">90 s de trafic interne vers le Service du site</span> <span class="d">(8 workers, ~64 req/s, chaque requête brûle 12 ms de CPU)</span>');
+  print('<span class="d">Suivi de l\'autoscaler, q ou Ctrl+C pour quitter.</span>');
+  const t0=Date.now();let last='';
+  while(!cancel&&Date.now()-t0<240000){
+    const s=await (await fetch('/api/load')).json(),h=s.hpa;
+    if(h){const line=`${h.current} pods${h.desired!==h.current?' → '+h.desired:''} · CPU ${h.cpu_pct} % (cible ${h.target_pct} %)`;
+      if(line!==last){print(`<span class="d">+${String(Math.round((Date.now()-t0)/1000)).padStart(3)}s</span> ${'<span class="g">■</span>'.repeat(h.current)}${'<span class="y">□</span>'.repeat(Math.max(0,h.desired-h.current))} ${line}${s.active?'':' <span class="d">(charge terminée)</span>'}`);last=line}
+      if(!s.active&&h.current<=h.min&&h.desired<=h.min&&Date.now()-t0>20000){print('<span class="g">Retour à la normale : l\'autoscaler est redescendu à '+h.min+' pods.</span>');return}}
+    for(let i=0;i<30&&!cancel;i++)await sleep(100);
+  }
+});
+def('hpa','live : état de l\'autoscaler',async()=>{
+  let s;try{s=await (await fetch('/api/load')).json()}catch(e){throw new Error('autoscaler visible seulement sur le vrai cluster')}
+  const h=s.hpa;if(!h){print('autoscaler indisponible (aperçu hors cluster)','y');return}
+  print(`<span class="b">NAME        REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS</span>`);
+  print(`portfolio   Deployment/portfolio   cpu: ${h.cpu_pct}%/${h.target_pct}%`.padEnd(61)+`${String(h.min).padEnd(10)}${String(h.max).padEnd(10)}${h.current}${h.desired!==h.current?' → '+h.desired:''}`);
+  print(`<span class="d">${s.active?'charge en cours, fin dans '+Math.ceil((new Date(s.ends_at)-Date.now())/1000)+' s':'tapez load pour envoyer du trafic et le voir monter'}</span>`);
+});
+def('logs','live : tail -f des requêtes (anonymisées)',async()=>{
+  const me=window.portfolioVisitor||'';const seen=new Set();
+  print('<span class="d">Requêtes publiques reçues par tous les pods, sans IP ni paramètres. Les vôtres sont en corail. 20 s, q pour quitter.</span>');
+  const t0=Date.now();
+  while(!cancel&&Date.now()-t0<20000){
+    const r=await fetch('/api/logs');if(!r.ok)throw new Error('flux disponible seulement sur le vrai cluster');const d=await r.json();
+    for(const e of d.entries){const k=e.t+e.pod+e.p+e.ms;if(seen.has(k))continue;seen.add(k);
+      if(seen.size<=d.entries.length-12&&Date.now()-t0<1500)continue;
+      const mine=e.v&&e.v===me;
+      print(`<span class="${mine?'c':'d'}">${new Date(e.t).toLocaleTimeString('fr-FR')}</span> ${(e.load?'cluster':(e.cc||'??')+(e.colo?'/'+e.colo:'')).padEnd(9)} ${esc(e.m).padEnd(5)}${esc(e.p).padEnd(20)} <span class="${e.c<400?'g':e.c<500?'y':'c'}">${e.c}</span> ${String(e.ms.toFixed(1)).padStart(6)} ms  ${esc(e.pod.replace(/^portfolio-/,''))}${mine?' <span class="c">← vous</span>':''}`)}
+    for(let i=0;i<20&&!cancel;i++)await sleep(100);
+  }
+});
+
 /* ---- Commandes rejouées : mon travail chez SKINsoft (systèmes non publics) ---- */
 def('history','historique des commandes',()=>hist.forEach((h,i)=>print(`${String(i+1).padStart(4)}  ${esc(h)}`)));
 def('clear','effacer l\'écran',()=>{out.innerHTML=''});
@@ -455,7 +490,7 @@ document.addEventListener('keydown',e=>{if(busy&&((e.key==='c'&&e.ctrlKey)||e.ke
 term.addEventListener('click',()=>{if(!getSelection().toString())inp.focus({preventScroll:true})});
 
 window.addEventListener('message',e=>{if(e.origin!==location.origin||typeof e.data?.cmd!=='string')return;const run=()=>{if(busy){cancel=true;setTimeout(run,300);return}inp.value=e.data.cmd;submit(e.data.cmd)};run()});
-const chips=['status','chaos','top','deploy','kubectl get pods -A','probe','traceroute','virsh list','whoami','projets','git log','restic snapshots','rag pourquoi es-data-2 est lent ?','contact','help'];
+const chips=['status','chaos','load','logs','top','deploy','kubectl get pods -A','probe','traceroute','virsh list','whoami','projets','git log','restic snapshots','rag pourquoi es-data-2 est lent ?','contact','help'];
 const cb=document.getElementById('chips');
 cb.innerHTML=chips.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
 cb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(busy){cancel=true;return}inp.value=b.dataset.c;submit(b.dataset.c)});
@@ -464,7 +499,7 @@ cb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   busy=true;pl.style.visibility='hidden';
   await typeLines(['<span class="d">[  OK  ] Montage de /home/florian</span>','<span class="d">[  OK  ] Démarrage du réseau (eth0 up, 1 Gb/s)</span>',`<span class="d">[  OK  ] Chargement de ${projets.length} projets</span>`,'<span class="d">[  OK  ] Portfolio prêt</span>',''],reduce?0:180);
   print('Bienvenue. Tapez <span class="p">help</span> pour commencer, ou <span class="p">whoami</span> pour faire connaissance.');
-  print('<span class="d">Les commandes <span class="g">live</span> (status, chaos, top, kubectl, virsh, deploy, probe, ping, traceroute, curl) lisent le vrai cluster qui sert ce site. Les commandes <span class="y">rejouées</span> reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</span>');
+  print('<span class="d">Les commandes <span class="g">live</span> (status, chaos, load, logs, top, kubectl, virsh, deploy, probe, ping, traceroute, curl) lisent le vrai cluster qui sert ce site. Les commandes <span class="y">rejouées</span> reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</span>');
   print('');busy=false;cancel=false;pl.style.visibility='';if(!EMBED)inp.focus({preventScroll:true});
   if(EMBED&&window.parent!==window)window.parent.postMessage('terminal-ready',location.origin);
 })();

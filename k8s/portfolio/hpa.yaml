@@ -1,0 +1,22 @@
+# Autoscaler : 3 pods en temps normal, jusqu'à 6 quand le bouton « charge le site » envoie du trafic.
+# La cible (200 % de la requête CPU, soit 40m par pod) n'est jamais atteinte par le trafic normal.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: portfolio
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: portfolio }
+  minReplicas: 3
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 200 }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Pods, value: 3, periodSeconds: 15 }]
+    scaleDown:   # redescend vite pour que le visiteur voie aussi le retour à 3
+      stabilizationWindowSeconds: 60
+      policies: [{ type: Pods, value: 3, periodSeconds: 15 }]

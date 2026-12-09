@@ -29,6 +29,7 @@ spec:
           admin: { existingSecret: grafana-admin, userKey: admin-user, passwordKey: admin-password }
           grafana.ini:
             auth.anonymous: { enabled: true, org_role: Viewer }   # tableaux publics en lecture seule
+            security: { allow_embedding: true }                   # panneaux intégrés dans thrallweb.fr
             users: { allow_sign_up: false }
         # k3s regroupe scheduler/controller-manager/etcd dans un seul binaire
         kubeScheduler: { enabled: false }

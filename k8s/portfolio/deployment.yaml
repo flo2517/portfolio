@@ -4,7 +4,7 @@ metadata:
   name: portfolio
   labels: { app.kubernetes.io/name: portfolio }
 spec:
-  replicas: 3
+  replicas: 3   # point de départ : ensuite c'est le HPA qui décide (ignoré par Argo CD)
   revisionHistoryLimit: 5
   strategy:
     rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # jamais moins de 3 pods prêts pendant un déploiement
@@ -41,6 +41,7 @@ spec:
             - { name: VM_URL, value: "http://vmsingle-vmks.monitoring.svc:8428" }
             - { name: REPO_URL, value: "https://github.com/flo2517/portfolio" }
             - { name: CHAOS_COOLDOWN, value: "45s" }
+            - { name: SERVICE_URL, value: "http://portfolio.portfolio.svc" }
           readinessProbe:
             httpGet: { path: /readyz, port: http }
             periodSeconds: 2
@@ -53,7 +54,7 @@ spec:
               sleep: { seconds: 3 }
           resources:
             requests: { cpu: 20m, memory: 24Mi }
-            limits: { memory: 64Mi }
+            limits: { cpu: 250m, memory: 64Mi }
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

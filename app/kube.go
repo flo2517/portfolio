@@ -66,7 +66,7 @@ func (k *kubeClient) do(ctx context.Context, method, path string, body any, out 
 	}
 	if resp.StatusCode >= 300 {
 		b, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return fmt.Errorf("kube %s %s: %d %s", method, path, resp.StatusCode, b)
+		return &httpError{code: resp.StatusCode, msg: fmt.Sprintf("%s %s: %s", method, path, b)}
 	}
 	if out != nil {
 		return json.NewDecoder(resp.Body).Decode(out)
@@ -127,6 +127,7 @@ func (k *kubeClient) pods(ctx context.Context, ns, selector string) ([]Pod, erro
 			} `json:"metadata"`
 			Spec   struct{ NodeName string } `json:"spec"`
 			Status struct {
+				PodIP             string                          `json:"podIP"`
 				Phase             string                          `json:"phase"`
 				Conditions        []struct{ Type, Status string } `json:"conditions"`
 				ContainerStatuses []struct{ RestartCount int }    `json:"containerStatuses"`
@@ -138,7 +139,7 @@ func (k *kubeClient) pods(ctx context.Context, ns, selector string) ([]Pod, erro
 	}
 	var res []Pod
 	for _, it := range l.Items {
-		p := Pod{Name: it.Metadata.Name, Node: it.Spec.NodeName, Phase: it.Status.Phase, Started: it.Metadata.CreationTimestamp}
+		p := Pod{Name: it.Metadata.Name, Node: it.Spec.NodeName, Phase: it.Status.Phase, Started: it.Metadata.CreationTimestamp, ip: it.Status.PodIP}
 		if it.Metadata.DeletionTimestamp != nil {
 			p.Phase = "Terminating"
 		}

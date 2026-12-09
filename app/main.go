@@ -3,6 +3,8 @@
 //
 //	GET  /api/status  état live : nœuds, pods, trafic, latence, SLO, dernier déploiement
 //	GET  /api/live/{top,pods,vms,probe,deploys}  données réelles des commandes du terminal (live.go)
+//	GET  /api/logs          derniers appels publics, anonymisés, fusionnés depuis tous les pods (logs.go)
+//	GET|POST /api/load      montée en charge contrôlée pour voir l'autoscaler travailler (load.go)
 //	POST /api/chaos?pod=X   évince le pod X qui a servi le visiteur (sinon celui qui répond), via l'API Eviction (respecte le PodDisruptionBudget)
 //
 // Uniquement la bibliothèque standard : image minuscule, rien à mettre à jour.
@@ -71,12 +73,15 @@ func main() {
 	started := time.Now()
 
 	var src statusSource
+	var kube *kubeClient
 	live := &liveAPI{cfg: cfg, gh: newGHClient(env("REPO_URL", "https://github.com/flo2517/portfolio")), memo: map[string]memoEntry{}}
 	if cfg.Demo {
 		src = newDemoSource(cfg)
 		slog.Info("mode démo : données simulées (pas de cluster détecté)")
 	} else {
-		kc, err := newKubeClient()
+		var err error
+		kube, err = newKubeClient()
+		kc := kube
 		if err != nil {
 			slog.Error("client kubernetes", "err", err)
 			os.Exit(1)
@@ -89,6 +94,10 @@ func main() {
 	chaos := &chaosGuard{cooldown: cfg.ChaosCooldown}
 
 	static, _ := fs.Sub(webFS, "web")
+	journal := newReqLog(cfg.PodName, cfg.NodeName, static)
+	inner := &http.Client{Timeout: 3 * time.Second}
+	logs := &logsAPI{log: journal, src: src, cfg: cfg, http: inner}
+	load := &loadAPI{cfg: cfg, kube: kube, http: inner, url: env("SERVICE_URL", "http://portfolio."+cfg.Namespace+".svc")}
 	mux := http.NewServeMux()
 	mux.Handle("GET /", cacheStatic(http.FileServerFS(static)))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
@@ -109,6 +118,11 @@ func main() {
 		writeJSON(w, http.StatusOK, st)
 	})
 	mux.Handle("GET /api/live/{what}", live)
+	mux.HandleFunc("GET /api/logs", logs.merged)
+	mux.HandleFunc("GET /api/logs/local", logs.local)
+	mux.HandleFunc("GET /api/load", load.get)
+	mux.HandleFunc("POST /api/load", load.post)
+	mux.HandleFunc("GET /api/work", work)
 	mux.HandleFunc("POST /api/chaos", func(w http.ResponseWriter, r *http.Request) {
 		res, code := chaos.run(r.Context(), src, clientIP(r), r.URL.Query().Get("pod"))
 		if code == http.StatusAccepted {
@@ -119,7 +133,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           securityHeaders(instrument(mux)),
+		Handler:           securityHeaders(instrument(mux, journal)),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	// Arrêt propre : sur SIGTERM (éviction, rollout), on termine les requêtes en cours

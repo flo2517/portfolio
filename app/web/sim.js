@@ -1,3 +1,15 @@
+// Jeton visiteur : 8 caractères aléatoires, propres à cet onglet, envoyés au site pour que le flux de logs
+// puisse surligner VOS requêtes. Ni cookie, ni IP, ni empreinte : il disparaît en fermant l'onglet.
+(()=>{
+  let v;try{v=sessionStorage.getItem('pv');if(!v){v=[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('pv',v)}}catch(e){v=''}
+  window.portfolioVisitor=v;
+  const f=window.fetch.bind(window);
+  window.fetch=(u,o={})=>{
+    const s=typeof u==='string'?u:u.url||'';
+    if(v&&(s.startsWith('/')&&!s.startsWith('//'))){const h=new Headers(o.headers||{});h.set('X-Visitor',v);o={...o,headers:h}}
+    return f(u,o);
+  };
+})();
 // Simulation du cluster, utilisée seulement si l'API ne répond pas (aperçu hors cluster).
 // Le terminal intégré réutilise l'instance de la page parente : un pod cassé d'un côté se voit de l'autre.
 window.portfolioSim=(()=>{try{if(window.parent!==window&&window.parent.portfolioSim)return window.parent.portfolioSim}catch(e){}

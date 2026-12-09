@@ -41,6 +41,7 @@ type Pod struct {
 	Ready    bool      `json:"ready"`
 	Restarts int       `json:"restarts"`
 	Started  time.Time `json:"started"`
+	ip       string    // pour fusionner les logs entre pods, jamais exposé
 }
 
 type Traffic struct {

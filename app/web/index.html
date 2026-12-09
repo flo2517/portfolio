@@ -102,6 +102,36 @@ tr.new td{animation:flash 1.6s}
 .contact{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:17px}
 footer{font-size:13px;color:var(--muted);padding:0 max(5vw,16px) 36px}
 footer code{font-family:"JetBrains Mono",monospace}
+
+/* Charge, logs, chemin, Grafana */
+.load{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;padding:18px;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(122,162,255,.08),transparent 60%)}
+.load button{font:600 15px Inter,sans-serif;color:#0b1020;background:var(--blue);border:0;border-radius:10px;padding:0 20px;min-height:48px;cursor:pointer;box-shadow:0 6px 0 #3d5fc4;transition:transform .08s,box-shadow .08s}
+.load button:active{transform:translateY(4px);box-shadow:0 2px 0 #3d5fc4}.load button:disabled{background:#33406e;color:#9aa4c0;box-shadow:0 6px 0 #1d2650;cursor:not-allowed}
+.load button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.load p{margin:0 0 8px;font-size:14px;color:var(--pdim)}
+.hpa{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font:13px "JetBrains Mono",monospace;color:var(--pdim)}
+.hpa b{color:#fff}.reps{display:flex;gap:5px}.reps i{width:16px;height:16px;border-radius:4px;border:1px dashed #3a4a80}.reps i.on{background:var(--ok);border:0}.reps i.want{background:var(--warn);border:0}
+.loadbar{flex-basis:100%;height:6px;background:#1b2448;border-radius:3px;overflow:hidden}.loadbar i{display:block;height:100%;width:0;background:var(--blue);transition:width 1s linear}
+.logs{max-height:420px;overflow:auto}
+.logs table td{border-bottom:1px solid #141b38}
+.logs tr.me td{background:rgba(255,122,102,.12)}.logs tr.me td:first-child{box-shadow:inset 3px 0 var(--coral)}
+.logs tr.load td{color:var(--pdim)}
+.logs .you{font:600 10px "JetBrains Mono",monospace;color:#0b1020;background:var(--coral);border-radius:4px;padding:1px 5px;margin-left:6px}
+.c2{color:var(--ok)}.c4{color:var(--warn)}.c5{color:var(--coral)}
+.logfoot{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 18px;border-top:1px solid var(--line);font:12px "JetBrains Mono",monospace;color:var(--pdim)}
+.logfoot label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.map{padding:18px}
+.map svg{display:block;width:100%;height:auto}
+.map .hop{cursor:pointer}.map .hop rect{fill:#121a38;stroke:#2a3566;stroke-width:1.5;transition:stroke .2s,fill .2s}
+.map .hop:hover rect,.map .hop:focus rect,.map .hop.sel rect{stroke:var(--blue);fill:#18224a}.map .hop:focus{outline:none}
+.map .hop text{fill:var(--pink);font:600 13px "Space Grotesk",sans-serif}.map .hop text.sm{fill:var(--pdim);font:11px "JetBrains Mono",monospace}
+.map .link{stroke:#2a3566;stroke-width:2;fill:none}.map .pkt{fill:var(--coral)}
+.map .zone{fill:none;stroke:#2a3566;stroke-dasharray:4 4}.map .zl{fill:var(--pdim);font:11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
+.hopinfo{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--pink);min-height:5.2em}
+.hopinfo b{color:#fff;font-family:"Space Grotesk",sans-serif}.hopinfo code{font:12.5px "JetBrains Mono",monospace;color:var(--blue)}
+.graf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1px;background:var(--line)}
+.graf iframe{display:block;width:100%;height:260px;border:0;background:#111217}
+@media(max-width:560px){.load{grid-template-columns:1fr}.logs td:nth-child(5),.logs th:nth-child(5){display:none}}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
 @media(max-width:560px){.chaos{grid-template-columns:1fr}.tile .v{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -109,7 +139,7 @@ footer code{font-family:"JetBrains Mono",monospace}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <nav aria-label="Navigation"><b>florian@prod</b><a href="#live">En direct</a><a href="#archi">Architecture</a><a href="#projets">Projets</a><a href="#shell">Terminal</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Navigation"><b>florian@prod</b><a href="#live">En direct</a><a href="#logs">Logs</a><a href="#chemin">Chemin</a><a href="#grafana">Grafana</a><a href="#archi">Architecture</a><a href="#projets">Projets</a><a href="#shell">Terminal</a><a href="#contact">Contact</a></nav>
   <h1>Ce site tourne en prod. La mienne.</h1>
   <p class="lede">Je suis Florian Jeandenans, ingénieur systèmes et SRE. Plutôt qu'un CV, voici le cluster Kubernetes que j'ai monté chez moi : trois VM KVM créées par Terraform, configurées par Ansible, livrées par Argo CD, surveillées par VictoriaMetrics et sondées depuis l'extérieur. Tout ce qui suit est réel. Vous pouvez même le casser.</p>
   <div class="cta"><a class="hbtn" href="#live">Casser un pod</a><a class="hbtn alt" href="#shell">Ouvrir le shell <code>$ ssh florian@prod</code></a></div>
@@ -137,8 +167,44 @@ footer code{font-family:"JetBrains Mono",monospace}
         <div id="log" aria-live="polite"></div>
       </div>
     </div>
+    <div class="load">
+      <button type="button" id="loadBtn">Charger le site</button>
+      <div>
+        <p>Envoie 90 secondes de trafic au site depuis l'intérieur du cluster. L'autoscaler voit le CPU monter et ajoute des pods, jusqu'à 6, puis redescend à 3 une fois le calme revenu. Une session à la fois pour tout le monde.</p>
+        <div class="hpa" id="hpa"><span>autoscaler</span><span>lecture…</span></div>
+      </div>
+    </div>
     <div class="ext" id="ext" aria-live="off"><span>Vu de l'extérieur</span><span>sonde en cours de lecture…</span></div>
     <div class="errs" id="errs" hidden></div>
+  </div>
+</div></section>
+
+<section class="band" id="logs" aria-label="Logs en direct" style="padding-top:0"><div class="wrap">
+  <h2>Les logs, en direct</h2>
+  <p class="lead">Les dernières requêtes reçues par le site, fusionnées depuis tous les pods. Les vôtres sont surlignées : votre navigateur porte un jeton aléatoire, valable le temps de cet onglet. Ni IP, ni navigateur, ni paramètres d'URL : seulement le pays et le datacenter Cloudflare.</p>
+  <div class="panel">
+    <div class="pbar"><span>kubectl logs -f -l app=portfolio --all-pods</span><span class="mode" id="logmode"></span></div>
+    <div class="logs" id="logbox"><table aria-label="Requêtes récentes"><thead><tr><th>heure</th><th>origine</th><th>requête</th><th>code</th><th>durée</th><th>pod</th></tr></thead><tbody id="logrows"><tr><td colspan="6">lecture des journaux…</td></tr></tbody></table></div>
+    <div class="logfoot"><span id="logstat">–</span><label><input type="checkbox" id="hidepoll"> masquer le rafraîchissement automatique (/api/status)</label><label><input type="checkbox" id="onlyme"> seulement mes requêtes</label></div>
+  </div>
+</div></section>
+
+<section class="band" id="chemin" aria-label="Chemin de votre requête" style="padding-top:0"><div class="wrap">
+  <h2>Le chemin de votre requête</h2>
+  <p class="lead">De votre navigateur jusqu'à la VM qui vous a répondu, chaque étape lue à l'instant. Cliquez sur une étape pour voir ce qui s'y passe.</p>
+  <div class="panel"><div class="map">
+    <svg id="mapsvg" viewBox="0 0 1000 250" role="group" aria-label="Carte du chemin réseau"></svg>
+    <div class="hopinfo" id="hopinfo" aria-live="polite">Cliquez sur une étape.</div>
+  </div></div>
+</div></section>
+
+<section class="band" id="grafana" aria-label="Grafana" style="padding-top:0"><div class="wrap">
+  <div class="shellhead"><div><h2>Grafana, en direct</h2><p class="lead" style="margin:0">Les panneaux du tableau de bord que j'utilise pour surveiller ce site, intégrés tels quels depuis Grafana (lecture seule, actualisés toutes les 30 s).</p></div><a class="btn" href="https://grafana.thrallweb.fr/d/portfolio" rel="noopener">Ouvrir le tableau complet</a></div>
+  <div class="panel graf" id="grafpanels" data-src="https://grafana.thrallweb.fr/d-solo/portfolio/portfolio?orgId=1&amp;theme=dark&amp;refresh=30s&amp;from=now-3h&amp;to=now&amp;panelId=">
+    <iframe title="Latence du site" data-panel="3" loading="lazy"></iframe>
+    <iframe title="Pods du site et autoscaler" data-panel="5" loading="lazy"></iframe>
+    <iframe title="Budget d'erreur restant" data-panel="2" loading="lazy"></iframe>
+    <iframe title="Trafic par code HTTP" data-panel="4" loading="lazy"></iframe>
   </div>
 </div></section>
 
@@ -333,6 +399,102 @@ document.querySelectorAll('.try button').forEach(b=>b.addEventListener('click',(
   if(f.dataset.ready)send();else{f.loading='eager';f.addEventListener('load',()=>setTimeout(send,1500),{once:true})}
 }));
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='terminal-ready')$('shellframe').dataset.ready='1'});
+
+/* ---- Charger le site : bouton + état de l'autoscaler ---- */
+let loadEnd=0,loadTimer;
+function renderLoad(d){
+  const h=d.hpa;let html='<span>autoscaler</span>';
+  if(h){
+    const n=Math.max(h.max,h.current,h.desired);
+    html+=`<span class="reps" title="pods : vert = en service, jaune = demandés">${Array.from({length:n},(_,i)=>`<i class="${i<h.current?'on':i<h.desired?'want':''}"></i>`).join('')}</span>`+
+      `<span><b>${h.current}</b> pods${h.desired!==h.current?` → <b>${h.desired}</b> demandés`:''} (min ${h.min}, max ${h.max})</span><span>CPU <b>${h.cpu_pct} %</b> de la requête, cible ${h.target_pct} %</span>`;
+  }
+  if(d.active){const left=Math.max(0,Math.ceil((new Date(d.ends_at)-Date.now())/1000));html+=`<span class="c4">charge en cours, encore ${left} s</span><span class="loadbar"><i style="width:${100-left/90*100}%"></i></span>`}
+  $('hpa').innerHTML=html;
+  const b=$('loadBtn'),r=d.retry_at?Math.ceil((new Date(d.retry_at)-Date.now())/1000):0;
+  if(d.active){b.disabled=true;b.textContent='Charge en cours…'}
+  else if(r>0){b.disabled=true;b.textContent=`Disponible dans ${r} s`}
+  else{b.disabled=false;b.textContent='Charger le site'}
+}
+async function pollLoad(){
+  clearTimeout(loadTimer);
+  try{const r=await fetch('/api/load',{signal:AbortSignal.timeout(4000)});if(r.ok)renderLoad(await r.json())}catch(e){}
+  loadTimer=setTimeout(pollLoad,Date.now()<loadEnd?2000:document.hidden?20000:5000);
+}
+$('loadBtn').addEventListener('click',async()=>{
+  const b=$('loadBtn');b.disabled=true;
+  try{
+    const r=await fetch('/api/load',{method:'POST'});const d=await r.json();
+    if(r.status===202){loadEnd=Date.now()+250000;log('Montée en charge lancée : 90 s de trafic interne, l\'autoscaler va réagir','w')}
+    else log(esc(d.message||'refusé'),'w');
+    renderLoad(d);
+  }catch(e){log('montée en charge indisponible ici (aperçu hors cluster)','w')}
+  pollLoad();
+});
+pollLoad();
+
+/* ---- Logs en direct ---- */
+const me=window.portfolioVisitor||'';
+let logsOn=false,logTimer;
+async function pollLogs(){
+  clearTimeout(logTimer);
+  try{
+    const r=await fetch('/api/logs',{signal:AbortSignal.timeout(4000)});if(!r.ok)throw 0;const d=await r.json();
+    const hide=$('hidepoll').checked,only=$('onlyme').checked;
+    let es=d.entries.filter(e=>(!hide||e.p!=='/api/status')&&(!only||e.v===me));
+    const mine=d.entries.filter(e=>e.v===me).length;
+    $('logrows').innerHTML=es.slice(-60).reverse().map(e=>{
+      const t=new Date(e.t).toLocaleTimeString('fr-FR');
+      const org=e.load?'cluster':`${esc(e.cc||'??')}${e.colo?' · '+esc(e.colo):''}`;
+      return `<tr class="${e.v&&e.v===me?'me':''}${e.load?' load':''}"><td>${t}${e.v&&e.v===me?'<span class="you">vous</span>':''}</td><td>${org}</td><td>${esc(e.m)} ${esc(e.p)}${e.load?' <span title="générateur de charge">(charge)</span>':''}</td><td class="c${String(e.c)[0]}">${e.c}</td><td>${fr(e.ms,1)} ms</td><td title="${esc(e.pod)}">${esc(e.pod.replace(/^portfolio-/,'').slice(-11))} @ ${esc(e.node)}</td></tr>`}).join('')||'<tr><td colspan="6">aucune requête à afficher</td></tr>';
+    $('logstat').textContent=`${d.entries.length} requêtes récentes, lues sur ${d.pods} pod${d.pods>1?'s':''} · dont ${mine} de vous`;
+    $('logmode').innerHTML='<span class="badge b-live">live</span>';
+  }catch(e){$('logmode').innerHTML='<span class="badge b-demo">indisponible</span>';$('logrows').innerHTML='<tr><td colspan="6">Flux disponible sur thrallweb.fr, quand la page est servie par le cluster.</td></tr>'}
+  if(logsOn)logTimer=setTimeout(pollLogs,2000);
+}
+['hidepoll','onlyme'].forEach(id=>$(id).addEventListener('change',pollLogs));
+new IntersectionObserver(([en])=>{logsOn=en.isIntersecting;if(logsOn)pollLogs();else clearTimeout(logTimer)}).observe($('logs'));
+
+/* ---- Carte du chemin ---- */
+const hops=[];let sel=-1;
+async function buildMap(){
+  let colo='',loc='';
+  try{const kv=Object.fromEntries((await (await fetch('/cdn-cgi/trace',{cache:'no-store'})).text()).trim().split('\n').map(l=>l.split('=')));colo=kv.colo||'';loc=kv.loc||''}catch(e){}
+  const t0=performance.now();let s=prev;try{s=(await api('/api/status')).body}catch(e){}const rtt=performance.now()-t0;
+  let cf=[],vms=[],pr=null;
+  try{cf=((await (await fetch('/api/live/pods')).json()).pods||[]).filter(p=>p.ns==='cloudflared')}catch(e){}
+  try{vms=(await (await fetch('/api/live/vms')).json()).vms||[]}catch(e){}
+  try{const r=await fetch('/api/live/probe');if(r.ok)pr=await r.json()}catch(e){}
+  const pod=s?.served_by?.pod||'?',node=s?.served_by?.node||'?',vm=vms.find(v=>v.name===node);
+  hops.length=0;
+  hops.push(
+   {t:'Vous',s:loc?'depuis '+loc:'votre navigateur',z:0,d:`<b>Votre navigateur</b><br>Il résout thrallweb.fr vers Cloudflare et ouvre une connexion HTTPS. Aller-retour complet mesuré à l'instant : <code>${fr(rtt,0)} ms</code>.`},
+   {t:'Cloudflare',s:colo||'edge',z:1,d:`<b>Cloudflare, datacenter ${esc(colo||'le plus proche')}</b><br>Termine le TLS, filtre les attaques et sert le cache. Le site n'a aucune IP publique : seul Cloudflare sait où il est.`},
+   {t:'Tunnel',s:'QUIC sortant',z:1,d:`<b>Cloudflare Tunnel</b><br>La connexion part du cluster vers Cloudflare, jamais l'inverse : aucun port n'est ouvert chez moi. Les points d'entrée internes (métriques de la sonde) sont en plus derrière Cloudflare Access.`},
+   {t:'cloudflared',s:`${cf.length||2} réplicas`,z:2,d:`<b>cloudflared</b>, ${cf.length||2} réplicas dans le cluster${cf.length?` (sur ${cf.map(p=>esc(p.node)).join(', ')})`:''}.<br>Ils maintiennent le tunnel et transmettent la requête au Service Kubernetes du site.`},
+   {t:'Service',s:'kube-proxy',z:2,d:`<b>Service portfolio</b><br>Une IP virtuelle qui répartit les requêtes entre les pods prêts${s?` (en ce moment ${s.pods.filter(p=>p.ready).length})`:''}. Un pod qui ne répond plus à /readyz en sort en 2 s.`},
+   {t:'Pod',s:pod.replace(/^portfolio-/,''),z:2,d:`<b>Pod ${esc(pod)}</b><br>Le conteneur Go qui vous a répondu : image distroless, non root, système de fichiers en lecture seule, 24 Mi de RAM demandés.`},
+   {t:node,s:vm?`${vm.vcpu} vCPU · ${gib(vm.mem_bytes)}`:'VM k3s',z:3,d:`<b>VM ${esc(node)}</b>${vm?` : ${vm.vcpu} vCPU, ${gib(vm.mem_bytes)} de RAM, démarrée il y a ${age(new Date(Date.now()-vm.uptime_s*1000))}, noyau <code>${esc(vm.kernel)}</code>`:''}.<br>Un des 3 nœuds control-plane k3s (etcd embarqué), créé par Terraform.`},
+   {t:'Hyperviseur',s:'KVM · Debian 12',z:3,d:`<b>Mon serveur</b><br>KVM / libvirt, disques des VM en qcow2 sur un RAID1 de SSD.${pr?` Vu de l'extérieur (sonde OVHcloud à Gravelines) : <code>${fr(pr.duration_s*1000,0)} ms</code>, dispo 24 h <code>${fr(pr.avail_24h*100,2)} %</code>.`:''}`}
+  );
+  drawMap();
+}
+const gib=b=>fr(b/1073741824,1)+' Gi';
+function drawMap(){
+  const W=1000,n=hops.length,gap=W/n,y=120,zones=[['Internet',0,0],['Cloudflare',1,2],['Cluster k3s',3,5],['Mon serveur',6,7]];
+  let g=zones.map(([l,a,b])=>`<rect class="zone" x="${a*gap+4}" y="40" width="${(b-a+1)*gap-8}" height="150" rx="12"/><text class="zl" x="${a*gap+16}" y="60">${l}</text>`).join('');
+  g+=`<path class="link" d="M${gap/2} ${y} H${W-gap/2}" id="mappath"/>`;
+  g+=hops.map((h,i)=>{const x=i*gap+gap/2;return `<g class="hop${i===sel?' sel':''}" tabindex="0" role="button" aria-label="${esc(h.t)}" data-i="${i}"><rect x="${x-52}" y="${y-30}" width="104" height="60" rx="10"/><text x="${x}" y="${y-4}" text-anchor="middle">${esc(h.t.slice(0,13))}</text><text class="sm" x="${x}" y="${y+15}" text-anchor="middle">${esc(String(h.s).slice(0,16))}</text></g>`}).join('');
+  g+=matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<circle class="pkt" r="5"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#mappath"/></animateMotion></circle>`;
+  $('mapsvg').innerHTML=g;
+}
+function pick(i){sel=i;$('hopinfo').innerHTML=hops[i].d;drawMap()}
+$('mapsvg').addEventListener('click',e=>{const h=e.target.closest('.hop');if(h)pick(+h.dataset.i)});
+$('mapsvg').addEventListener('keydown',e=>{const h=e.target.closest('.hop');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+h.dataset.i)}});
+new IntersectionObserver(([en],o)=>{if(en.isIntersecting){o.disconnect();buildMap().then(()=>pick(5))}}).observe($('chemin'));
+
+/* ---- Grafana : chargé seulement quand la section approche ---- */
+new IntersectionObserver(([en],o)=>{if(!en.isIntersecting)return;o.disconnect();const base=$('grafpanels').dataset.src;$('grafpanels').querySelectorAll('iframe').forEach(f=>f.src=base+f.dataset.panel)},{rootMargin:'300px'}).observe($('grafana'));
 
 let timer;
 async function poll(){

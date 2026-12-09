@@ -14,4 +14,10 @@ spec:
     namespace: portfolio
   syncPolicy:
     automated: { prune: true, selfHeal: true }
-    syncOptions: [CreateNamespace=true]
+    syncOptions: [CreateNamespace=true, RespectIgnoreDifferences=true]
+  # Le nombre de pods appartient au HPA : Argo CD ne doit pas le ramener à 3.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: portfolio
+      jsonPointers: [/spec/replicas]

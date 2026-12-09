@@ -44,7 +44,7 @@ func route(p string) string {
 	}
 }
 
-func instrument(h http.Handler) http.Handler {
+func instrument(h http.Handler, journal *reqLog) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rt := route(r.URL.Path)
 		if rt == "/metrics" || rt == "/healthz" || rt == "/readyz" {
@@ -54,7 +54,9 @@ func instrument(h http.Handler) http.Handler {
 		start := time.Now()
 		rec := &recorder{ResponseWriter: w, code: 200}
 		h.ServeHTTP(rec, r)
-		d := time.Since(start).Seconds()
+		el := time.Since(start)
+		d := el.Seconds()
+		journal.record(r, rec.code, el)
 		mmu.Lock()
 		reqCount[[2]string{strconv.Itoa(rec.code), rt}]++
 		i := sort.SearchFloat64s(buckets, d)
