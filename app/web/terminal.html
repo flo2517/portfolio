@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Florian Jeandenans · terminal</title>
+<title data-en="Florian Jeandenans · terminal">Florian Jeandenans · terminal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -53,42 +53,45 @@ footer{font-size:13px;color:var(--muted);padding:0 max(5vw,16px) 32px}
 .embed body{background:transparent}.embed header,.embed .notes,.embed footer{display:none}
 .embed main.band{margin:0;padding:0}.embed .win{border-radius:12px;box-shadow:none}.embed .win{height:100vh;display:flex;flex-direction:column}.embed #term{flex:1;height:auto;min-height:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lang{display:inline-flex;border:1px solid rgba(255,255,255,.4);border-radius:6px;overflow:hidden;font:600 12px 'JetBrains Mono',monospace}.lang a{padding:3px 8px;text-decoration:none}.lang a[aria-current]{background:#fff;color:#1240e0}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <nav aria-label="Navigation"><b>florian@prod</b><a href="index.html#live">En direct</a><a href="index.html#archi">Architecture</a><a href="index.html#projets">Projets</a><a href="index.html#contact">Contact</a></nav>
-  <h1>Florian Jeandenans, ingénieur systèmes et SRE</h1>
-  <p>Ce terminal tourne sur mon propre cluster Kubernetes, et il le lit en direct. Plutôt qu'un CV, une machine à interroger : tapez <b>help</b>, ou cliquez sur une commande.</p>
+  <nav aria-label="Navigation"><b>florian@prod</b><a href="index.html#live" data-en="Live">En direct</a><a href="index.html#archi">Architecture</a><a href="index.html#projets" data-en="Projects">Projets</a><a href="index.html#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="?lang=fr" hreflang="fr" lang="fr">FR</a><a href="?lang=en" hreflang="en" lang="en">EN</a></span></nav>
+  <h1 data-en="Florian Jeandenans, systems engineer and SRE">Florian Jeandenans, ingénieur systèmes et SRE</h1>
+  <p data-en="This terminal runs on my own Kubernetes cluster, and reads it live. Instead of a CV, a machine to explore: type <b>help</b>, or click a command.">Ce terminal tourne sur mon propre cluster Kubernetes, et il le lit en direct. Plutôt qu'un CV, une machine à interroger : tapez <b>help</b>, ou cliquez sur une commande.</p>
 </div></header>
 
 <main class="band"><div class="wrap">
-  <section class="win" aria-label="Terminal interactif">
+  <section class="win" aria-label="Terminal interactif" data-en-aria-label="Interactive terminal">
     <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>florian@prod: ~ (ssh)</span></div>
     <div id="term">
       <div id="out" aria-live="polite"></div>
-      <div class="line" id="pl"><span class="p" id="ps">florian@prod:~$</span><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Commande"></div>
+      <div class="line" id="pl"><span class="p" id="ps">florian@prod:~$</span><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Commande" data-en-aria-label="Command"></div>
     </div>
     <div class="chips" id="chips"></div>
   </section>
 
   <div class="notes">
-    <div><h2>Live</h2><p><b>status</b>, <b>chaos</b>, <b>load</b>, <b>hpa</b>, <b>logs</b>, <b>top</b>, <b>kubectl</b>, <b>virsh</b>, <b>deploy</b>, <b>probe</b>, <b>ping</b>, <b>traceroute</b> et <b>curl</b> lisent le vrai cluster qui sert cette page.</p></div>
-    <div><h2>Rejoué</h2><p>restic, mfscli, mc, rag, nvidia-smi, docker et curl es:9200 reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</p></div>
-    <div><h2>Raccourcis</h2><p>Tab complète, ↑ ↓ parcourent l'historique, Ctrl+C ou q arrêtent une commande, Ctrl+L efface. <a href="index.html">Retour au tableau de bord</a>.</p></div>
+    <div><h2>Live</h2><p data-en="<b>status</b>, <b>chaos</b>, <b>load</b>, <b>hpa</b>, <b>logs</b>, <b>top</b>, <b>kubectl</b>, <b>virsh</b>, <b>deploy</b>, <b>probe</b>, <b>ping</b>, <b>traceroute</b> and <b>curl</b> read the real cluster serving this page."><b>status</b>, <b>chaos</b>, <b>load</b>, <b>hpa</b>, <b>logs</b>, <b>top</b>, <b>kubectl</b>, <b>virsh</b>, <b>deploy</b>, <b>probe</b>, <b>ping</b>, <b>traceroute</b> et <b>curl</b> lisent le vrai cluster qui sert cette page.</p></div>
+    <div><h2 data-en="Replayed">Rejoué</h2><p data-en="restic, mfscli, mc, rag, nvidia-smi, docker and curl es:9200 reconstruct my work at SKINsoft, whose systems are not public.">restic, mfscli, mc, rag, nvidia-smi, docker et curl es:9200 reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</p></div>
+    <div><h2 data-en="Shortcuts">Raccourcis</h2><p data-en="Tab completes commands and paths, ↑ ↓ browse the history, Ctrl+C or q stop a command, Ctrl+L clears the screen. <a href='index.html'>Back to the dashboard</a>.">Tab complète les commandes et les chemins, ↑ ↓ parcourent l'historique, Ctrl+C ou q arrêtent une commande, Ctrl+L efface. <a href="index.html">Retour au tableau de bord</a>.</p></div>
   </div>
 </div></main>
-<footer><div class="wrap">Pas de cookie, pas de traceur. Code source sur <a href="https://github.com/flo2517/portfolio" rel="noopener">GitHub</a>.</div></footer>
+<footer><div class="wrap" data-en="No cookies, no trackers. Source code on <a href='https://github.com/flo2517/portfolio' rel='noopener'>GitHub</a>.">Pas de cookie, pas de traceur. Code source sur <a href="https://github.com/flo2517/portfolio" rel="noopener">GitHub</a>.</div></footer>
 
 <script src="sim.js"></script>
 <script>
 const EMBED=location.hash==='#embed';if(EMBED)document.documentElement.classList.add('embed');
 {
+const L=window.L,LOC=window.LOC;
 const out=document.getElementById('out'),inp=document.getElementById('in'),term=document.getElementById('term'),pl=document.getElementById('pl'),ps=document.getElementById('ps');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ph=s=>`<span class="ph" title="Exemple à remplacer">${s}</span>`;
+const ph=s=>`<span class="ph" title="${L('Exemple à remplacer','Placeholder')}">${s}</span>`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const msg=m=>esc(window.tmsg(m||L('refusé','refused')));
 let busy=false,cancel=false,cwd='~';
 const hist=[];let hi=0;
 
@@ -97,150 +100,168 @@ function bar(pct){return `<span class="meter"><i style="width:${Math.max(0,Math.
 async function typeLines(lines,delay=40){for(const l of lines){if(cancel)return;print(l);await sleep(reduce?0:delay)}}
 
 /* ---- Contenu (tiré du CV d'oct. 2026) ---- */
+const PD=L('projets','projects');
 const projets=[
- {id:'elasticsearch',titre:'Elasticsearch en production',stack:'Elasticsearch · KVM · Ansible',desc:'Deux clusters : 18 nœuds (3 master, 3 clients, 12 data), 659 millions de documents et 1,25 To ; et 3 nœuds, 187 millions de documents, 400 Go. Utilisateurs, réplicas, snapshots, montées de version sans coupure.',demo:'curl es:9200/_cluster/health'},
- {id:'supervision',titre:'De Nagios à VictoriaMetrics',stack:'Naemon · VictoriaMetrics · Grafana',desc:'Supervision de 90 serveurs physiques et 310 VM : checks, alertes, escalades, puis passage aux métriques.',demo:'top'},
- {id:'stockage-objet',titre:'MinIO, bientôt RustFS',stack:'MinIO · RustFS · S3',desc:'4 nœuds, près de 200 TiB en erasure coding. Migration vers RustFS en préparation.',demo:'mc admin info'},
- {id:'moosefs',titre:'MooseFS',stack:'MooseFS · Debian',desc:'Stockage distribué historique de 300 à 400 TiB, toujours en service pour les sauvegardes et une partie des données.',demo:'mfscli -SHD'},
- {id:'restic',titre:'Sauvegardes avec restic',stack:'restic · MooseFS · Ansible',desc:'Sauvegardes chiffrées et dédupliquées vers MooseFS, rétention automatisée, tests de restauration automatiques.',demo:'restic snapshots'},
- {id:'manager',titre:'Le Manager',stack:'Symfony · Vue.js · TypeScript',desc:'Outil interne développé à deux : source de vérité du parc (serveurs, VM, IP, domaines, accès), inventaire Ansible et lancement des playbooks, synchro OVH et coûts, assistant appuyé sur la doc interne.',demo:''},
- {id:'ia-rag',titre:'IA et RAG',stack:'2× NVIDIA L40S · vLLM · Qdrant',desc:'Serveur d\'inférence interne, et wiki-rag : recherche hybride (bge-m3 + BM25) sur le wiki interne, branchée sur le Manager, OpenWebUI et MCP.',demo:'rag pourquoi es-data-2 est lent ?'},
- {id:'loadbalancers',titre:'Load balancers haute dispo',stack:'keepalived · VRRP · nginx · GitLab CI',desc:'Deux paires actif / passif (Europe, Canada) avec VIP flottante, certificats synchronisés, config validée en CI et générée depuis le Manager.',demo:''},
- {id:'reseau',titre:'Réseau privé et site à site',stack:'pfSense HA · vRack OVH · VLAN · PKI · VPN',desc:'pfSense en haute dispo, VLAN, PKI interne, proxy et VPN ; liaison site à site avec le vRack OVH, IP et VLAN posés automatiquement à la création des VM.',demo:''},
- {id:'parc-kvm',titre:'Parc de virtualisation',stack:'KVM · libvirt · Debian · Ansible',desc:'90 serveurs physiques et 310 VM pour des hébergements critiques, déployés avec Ansible.',demo:'virsh list'},
- {id:'mini-datacenter',titre:'Mini-datacenter interne',stack:'Baie · onduleur · serveurs · réseau',desc:'Conception de A à Z d\'un mini-datacenter interne : baie, onduleur, serveurs et réseau.',demo:''},
- {id:'k8s-argocd',titre:'Kubernetes pour la CI',stack:'Kubernetes · Argo CD · Docker',desc:'Cluster Kubernetes piloté par Argo CD qui fait tourner les tests e2e automatisés de la CI.',demo:'kubectl get pods -A'},
- {id:'iso-27001',titre:'Conformité ISO 27001',stack:'Wazuh · Ansible · Jira · Intune · Defender',desc:'Preuves de patch (Wazuh, Ansible), DLP, gestion des changements dans Jira, parc Mac géré avec Intune et Defender.',demo:''}
+ {id:'elasticsearch',titre:L('Elasticsearch en production','Elasticsearch in production'),stack:'Elasticsearch · KVM · Ansible',desc:L('Deux clusters : 18 nœuds (3 master, 3 clients, 12 data), 659 millions de documents et 1,25 To ; et 3 nœuds, 187 millions de documents, 400 Go. Utilisateurs, réplicas, snapshots, montées de version sans coupure.','Two clusters: 18 nodes (3 master, 3 client, 12 data), 659 million documents and 1.25 TB; and 3 nodes, 187 million documents, 400 GB. Users, replicas, snapshots, upgrades with no downtime.'),demo:'curl es:9200/_cluster/health'},
+ {id:L('supervision','monitoring'),titre:L('De Nagios à VictoriaMetrics','From Nagios to VictoriaMetrics'),stack:'Naemon · VictoriaMetrics · Grafana',desc:L('Supervision de 90 serveurs physiques et 310 VM : checks, alertes, escalades, puis passage aux métriques.','Monitoring 90 physical servers and 310 VMs: checks, alerts, escalations, then the move to metrics.'),demo:'top'},
+ {id:L('stockage-objet','object-storage'),titre:L('MinIO, bientôt RustFS','MinIO, soon RustFS'),stack:'MinIO · RustFS · S3',desc:L('4 nœuds, près de 200 TiB en erasure coding. Migration vers RustFS en préparation.','4 nodes, close to 200 TiB with erasure coding. Migration to RustFS in preparation.'),demo:'mc admin info'},
+ {id:'moosefs',titre:'MooseFS',stack:'MooseFS · Debian',desc:L('Stockage distribué historique de 300 à 400 TiB, toujours en service pour les sauvegardes et une partie des données.','Historical distributed storage of 300 to 400 TiB, still in service for backups and part of the data.'),demo:'mfscli -SHD'},
+ {id:'restic',titre:L('Sauvegardes avec restic','Backups with restic'),stack:'restic · MooseFS · Ansible',desc:L('Sauvegardes chiffrées et dédupliquées vers MooseFS, rétention automatisée, tests de restauration automatiques.','Encrypted, deduplicated backups to MooseFS, automated retention, automatic restore tests.'),demo:'restic snapshots'},
+ {id:'manager',titre:L('Le Manager','The Manager'),stack:'Symfony · Vue.js · TypeScript',desc:L('Outil interne développé à deux : source de vérité du parc (serveurs, VM, IP, domaines, accès), inventaire Ansible et lancement des playbooks, synchro OVH et coûts, assistant appuyé sur la doc interne.','In-house tool built by a team of two: source of truth for the fleet (servers, VMs, IPs, domains, access), Ansible inventory and playbook runs, OVH sync and costs, assistant backed by the internal docs.'),demo:''},
+ {id:L('ia-rag','ai-rag'),titre:L('IA et RAG','AI and RAG'),stack:'2× NVIDIA L40S · vLLM · Qdrant',desc:L('Serveur d\'inférence interne, et wiki-rag : recherche hybride (bge-m3 + BM25) sur le wiki interne, branchée sur le Manager, OpenWebUI et MCP.','In-house inference server, and wiki-rag: hybrid search (bge-m3 + BM25) over the internal wiki, plugged into the Manager, OpenWebUI and MCP.'),demo:L('rag pourquoi es-data-2 est lent ?','rag why is es-data-2 slow?')},
+ {id:'loadbalancers',titre:L('Load balancers haute dispo','Highly available load balancers'),stack:'keepalived · VRRP · nginx · GitLab CI',desc:L('Deux paires actif / passif (Europe, Canada) avec VIP flottante, certificats synchronisés, config validée en CI et générée depuis le Manager.','Two active / passive pairs (Europe, Canada) with a floating VIP, synced certificates, config validated in CI and generated from the Manager.'),demo:''},
+ {id:L('reseau','network'),titre:L('Réseau privé et site à site','Private network and site-to-site'),stack:'pfSense HA · vRack OVH · VLAN · PKI · VPN',desc:L('pfSense en haute dispo, VLAN, PKI interne, proxy et VPN ; liaison site à site avec le vRack OVH, IP et VLAN posés automatiquement à la création des VM.','Highly available pfSense, VLANs, internal PKI, proxy and VPN; site-to-site link with the OVH vRack, IP and VLAN set automatically when a VM is created.'),demo:''},
+ {id:L('parc-kvm','kvm-fleet'),titre:L('Parc de virtualisation','Virtualisation fleet'),stack:'KVM · libvirt · Debian · Ansible',desc:L('90 serveurs physiques et 310 VM pour des hébergements critiques, déployés avec Ansible.','90 physical servers and 310 VMs for critical hosting, deployed with Ansible.'),demo:'virsh list'},
+ {id:'mini-datacenter',titre:L('Mini-datacenter interne','In-house mini datacenter'),stack:L('Baie · onduleur · serveurs · réseau','Rack · UPS · servers · network'),desc:L('Conception de A à Z d\'un mini-datacenter interne : baie, onduleur, serveurs et réseau.','Designed an in-house mini datacenter from scratch: rack, UPS, servers and network.'),demo:''},
+ {id:'k8s-argocd',titre:L('Kubernetes pour la CI','Kubernetes for CI'),stack:'Kubernetes · Argo CD · Docker',desc:L('Cluster Kubernetes piloté par Argo CD qui fait tourner les tests e2e automatisés de la CI.','Kubernetes cluster driven by Argo CD that runs the automated end-to-end tests of the CI.'),demo:'kubectl get pods -A'},
+ {id:'iso-27001',titre:L('Conformité ISO 27001','ISO 27001 compliance'),stack:'Wazuh · Ansible · Jira · Intune · Defender',desc:L('Preuves de patch (Wazuh, Ansible), DLP, gestion des changements dans Jira, parc Mac géré avec Intune et Defender.','Patch evidence (Wazuh, Ansible), DLP, change management in Jira, Mac fleet managed with Intune and Defender.'),demo:''}
 ];
 const skills=[
- ['Systèmes et cloud',['Linux (Debian)','KVM / libvirt','Docker','Kubernetes','Argo CD','AWS']],
- ['Automatisation, IaC',['Ansible','Terraform','Python','Bash','Go','Git']],
- ['Stockage et données',['MinIO','RustFS','MooseFS','restic','Elasticsearch']],
- ['Réseau',['pfSense HA','vRack OVH','keepalived / VRRP','nginx','VLAN','PKI interne','VPN']],
- ['Observabilité, sécu',['Naemon','Grafana','VictoriaMetrics','Wazuh','ISO 27001']],
- ['Postes et dev',['Intune (macOS)','Defender','PHP / Symfony','Vue.js']]
+ [L('Systèmes et cloud','Systems and cloud'),['Linux (Debian)','KVM / libvirt','Docker','Kubernetes','Argo CD','AWS']],
+ [L('Automatisation, IaC','Automation, IaC'),['Ansible','Terraform','Python','Bash','Go','Git']],
+ [L('Stockage et données','Storage and data'),['MinIO','RustFS','MooseFS','restic','Elasticsearch']],
+ [L('Réseau','Networking'),['pfSense HA',L('vRack OVH','OVH vRack'),'keepalived / VRRP','nginx','VLAN',L('PKI interne','internal PKI'),'VPN']],
+ [L('Observabilité, sécu','Observability, security'),['Naemon','Grafana','VictoriaMetrics','Wazuh','ISO 27001']],
+ [L('Postes et dev','Endpoints and dev'),['Intune (macOS)','Defender','PHP / Symfony','Vue.js']]
 ];
+const UFC=L('Université de Franche-Comté','University of Franche-Comté');
 const carriere=[
- ['a1f3c2e','juil. 2022 → auj.','Administrateur système et réseau','SKINsoft, Besançon','Dont 2 ans d\'apprentissage. Hébergement critique : 90 serveurs, 310 VM, stockage distribué, réseau HA, ISO 27001.'],
- ['7be91d4','sept. 2022 → août 2024','Master Informatique, parcours ISL (alternance)','Université de Franche-Comté','UFR ST, Besançon'],
- ['5d20b7f','avr. → juin 2022','Stage développeur web PHP','SKINsoft, Besançon','Bundle Symfony 5 mis en production.'],
- ['3c0d8aa','sept. 2019 → juin 2022','Licence Informatique','Université de Franche-Comté','UFR ST, Besançon'],
- ['0e12f9b','sept. 2016 → juin 2019','Baccalauréat S physique-chimie','Lycée St Jean, Besançon','']
+ ['a1f3c2e',L('juil. 2022 → auj.','Jul 2022 → now'),L('Administrateur système et réseau','Systems and network administrator'),'SKINsoft, Besançon',L('Dont 2 ans d\'apprentissage. Hébergement critique : 90 serveurs, 310 VM, stockage distribué, réseau HA, ISO 27001.','Including 2 years as an apprentice. Critical hosting: 90 servers, 310 VMs, distributed storage, HA networking, ISO 27001.')],
+ ['7be91d4',L('sept. 2022 → août 2024','Sep 2022 → Aug 2024'),L('Master Informatique, parcours ISL (alternance)','Master\'s degree in Computer Science, ISL track (work-study)'),UFC,'UFR ST, Besançon'],
+ ['5d20b7f',L('avr. → juin 2022','Apr → Jun 2022'),L('Stage développeur web PHP','PHP web developer internship'),'SKINsoft, Besançon',L('Bundle Symfony 5 mis en production.','Shipped a Symfony 5 bundle to production.')],
+ ['3c0d8aa',L('sept. 2019 → juin 2022','Sep 2019 → Jun 2022'),L('Licence Informatique','Bachelor\'s degree in Computer Science'),UFC,'UFR ST, Besançon'],
+ ['0e12f9b',L('sept. 2016 → juin 2019','Sep 2016 → Jun 2019'),L('Baccalauréat S physique-chimie','French scientific baccalaureate, physics and chemistry'),'Lycée St Jean, Besançon','']
 ];
 const fichiers={'contact.txt':'contact','skills.txt':'skills','cv.pdf':'cv'};
 
+/* ---- Système de fichiers : ~ contient projets/ et trois fichiers, projets/ contient un fichier par projet ---- */
+const HOME='~',PDIR='~/'+PD;
+const tree={[HOME]:{dirs:[PD],files:Object.keys(fichiers)},[PDIR]:{dirs:[],files:projets.map(p=>p.id)}};
+function resolve(p){
+  p=String(p||'').replace(/^\/home\/florian/,'~');
+  let parts=p.startsWith('~')?[]:cwd.split('/').slice(1);
+  for(const x of p.replace(/^~\/?/,'').split('/')){if(!x||x==='.')continue;if(x==='..')parts.pop();else parts.push(x)}
+  return ['~',...parts].join('/');
+}
+const isDir=p=>!!tree[p];
+const isFile=p=>{const i=p.lastIndexOf('/');const d=tree[p.slice(0,i)];return !!d&&d.files.includes(p.slice(i+1))};
+const NOENT=L('Aucun fichier ou dossier de ce type','No such file or directory');
+
 /* ---- Commandes ---- */
 const C={};
+const LV=L('live : ','live: '),RJ=L('rejoué : ','replayed: ');
 const def=(name,desc,fn,hidden=false)=>C[name]={desc,fn,hidden};
 
-def('help','liste des commandes',()=>{
-  print('<span class="b">Commandes disponibles</span>');
-  const groups=[['Me connaître',d=>!/^(live|rejoué) :/.test(d)],['<span class="g">Live</span> : le vrai cluster qui sert ce site',d=>d.startsWith('live :')],['<span class="y">Rejoué</span> : mon travail chez SKINsoft (systèmes non publics)',d=>d.startsWith('rejoué :')]];
-  for(const [t,f] of groups){print('');print(`<span class="b">${t}</span>`);for(const [n,c] of Object.entries(C)) if(!c.hidden&&f(c.desc)) print(`  <span class="p">${n.padEnd(12)}</span><span class="d">${c.desc.replace(/^(live|rejoué) : /,'')}</span>`)}
-  print('<span class="d">Astuce : Tab pour compléter, ↑ pour l\'historique.</span>');
+def('help',L('liste des commandes','list the commands'),()=>{
+  print(`<span class="b">${L('Commandes disponibles','Available commands')}</span>`);
+  const groups=[[L('Me connaître','Get to know me'),d=>!d.startsWith(LV)&&!d.startsWith(RJ)],[`<span class="g">Live</span> : ${L('le vrai cluster qui sert ce site','the real cluster serving this site')}`,d=>d.startsWith(LV)],[`<span class="y">${L('Rejoué','Replayed')}</span> : ${L('mon travail chez SKINsoft (systèmes non publics)','my work at SKINsoft (non-public systems)')}`,d=>d.startsWith(RJ)]];
+  for(const [t,f] of groups){print('');print(`<span class="b">${t}</span>`);for(const [n,c] of Object.entries(C)) if(!c.hidden&&f(c.desc)) print(`  <span class="p">${n.padEnd(12)}</span><span class="d">${c.desc.replace(LV,'').replace(RJ,'')}</span>`)}
+  print(`<span class="d">${L('Astuce : Tab complète les commandes et les chemins, ↑ pour l\'historique.','Tip: Tab completes commands and paths, ↑ for the history.')}</span>`);
 });
-def('whoami','qui je suis',()=>{
-  print(`<span class="b">Florian Jeandenans</span>, ingénieur systèmes et SRE.`);
-  print('Master en informatique, 4 ans de production sur 90 serveurs et 310 VM : Linux, stockage distribué, réseau HA et automatisation (Ansible, Terraform).');
-  print('Je vise un poste d\'ingénieur système ou de SRE.');
-  print(`<span class="d">Secteur Genève, Haute-Savoie · permis B, véhiculé · anglais TOEIC 800/990</span>`);
-  print('<span class="d">Voir aussi : neofetch, git log, projets, skills, atouts</span>');
+def('whoami',L('qui je suis','who I am'),()=>{
+  print(L(`<span class="b">Florian Jeandenans</span>, ingénieur systèmes et SRE.`,`<span class="b">Florian Jeandenans</span>, systems engineer and SRE.`));
+  print(L('Master en informatique, 4 ans de production sur 90 serveurs et 310 VM : Linux, stockage distribué, réseau HA et automatisation (Ansible, Terraform).','Master\'s degree in computer science, 4 years in production on 90 servers and 310 VMs: Linux, distributed storage, HA networking and automation (Ansible, Terraform).'));
+  print(L('Je vise un poste d\'ingénieur système ou de SRE.','I\'m looking for a systems engineer or SRE role.'));
+  print(`<span class="d">${L('Secteur Genève, Haute-Savoie · permis B, véhiculé · anglais TOEIC 800/990','Geneva and Haute-Savoie area · driving licence and own car · English TOEIC 800/990')}</span>`);
+  print(`<span class="d">${L('Voir aussi','See also')} : neofetch, git log, ${PD}, skills, ${L('atouts','strengths')}</span>`);
 });
-def('neofetch','fiche système',()=>{
+def('neofetch',L('fiche système','system info'),()=>{
   const art=['     ___     ','    (.. |    ','    (<> |    ','   / __  \\   ','  ( /  \\ /|  ',' _/\\ __)/_)  ',' \\/-____\\/   ','             '];
   const info=[`<span class="c b">florian</span>@<span class="c b">portfolio</span>`,'<span class="d">-----------------</span>',
-    `<span class="p">OS</span>: Ingénieur systèmes &amp; SRE`,`<span class="p">Uptime</span>: en production depuis juil. 2022`,
-    `<span class="p">Fleet</span>: 90 serveurs, 310 VM`,`<span class="p">Shell</span>: bash, Python, Go`,
-    `<span class="p">Packages</span>: ${projets.length} projets, ${skills.reduce((a,s)=>a+s[1].length,0)} outils`,`<span class="p">Locale</span>: fr_FR (natif), en (TOEIC 800)`];
+    `<span class="p">OS</span>: ${L('Ingénieur systèmes &amp; SRE','Systems engineer &amp; SRE')}`,`<span class="p">Uptime</span>: ${L('en production depuis juil. 2022','in production since Jul 2022')}`,
+    `<span class="p">Fleet</span>: ${L('90 serveurs, 310 VM','90 servers, 310 VMs')}`,`<span class="p">Shell</span>: bash, Python, Go`,
+    `<span class="p">Packages</span>: ${projets.length} ${L('projets','projects')}, ${skills.reduce((a,s)=>a+s[1].length,0)} ${L('outils','tools')}`,`<span class="p">Locale</span>: ${L('fr_FR (natif), en (TOEIC 800)','fr_FR (native), en (TOEIC 800)')}`];
   for(let i=0;i<Math.max(art.length,info.length);i++) print(`<span class="g">${esc(art[i]||'             ')}</span>  ${info[i]||''}`);
 });
-def('ls','lister les fichiers',args=>{
-  const t=(args[0]||'').replace(/\/$/,'');
-  if(t==='projets'||cwd==='~/projets'&&!t){print(projets.map(p=>`<span class="p b">${p.id}/</span>`).join('  '));print('<span class="d">cat projets/&lt;nom&gt; pour le détail</span>');return}
-  if(t){print(`ls: impossible d'accéder à '${esc(t)}': Aucun fichier ou dossier de ce type`,'c');return}
-  print(`<span class="p b">projets/</span>  contact.txt  skills.txt  cv.pdf`);
+def('ls',L('lister les fichiers','list files'),args=>{
+  const a=args.find(x=>!x.startsWith('-'));const t=a?resolve(a):cwd;
+  if(isFile(t)){print(esc(a));return}
+  const d=tree[t];if(!d){print(L(`ls: impossible d'accéder à '${esc(a)}': ${NOENT}`,`ls: cannot access '${esc(a)}': ${NOENT}`),'c');return}
+  print([...d.dirs.map(x=>`<span class="p b">${x}/</span>`),...d.files.map(esc)].join('  '));
+  if(t===PDIR)print(`<span class="d">cat ${t===cwd?'':PD+'/'}&lt;${L('nom','name')}&gt; ${L('pour le détail','for details')}</span>`);
 });
-def('cd','changer de dossier',args=>{
-  const t=(args[0]||'~').replace(/\/$/,'');
-  if(t==='projets'||t==='~/projets')cwd='~/projets';else if(t==='~'||t==='..')cwd='~';else{print(`cd: ${esc(t)}: Aucun dossier de ce type`,'c');return}
-  ps.textContent=`florian@prod:${cwd}$`;
+def('cd',L('changer de dossier','change directory'),args=>{
+  const t=resolve(args[0]||'~');
+  if(!isDir(t)){print(`cd: ${esc(args[0])}: ${isFile(t)?L("N'est pas un dossier",'Not a directory'):NOENT}`,'c');return}
+  cwd=t;ps.textContent=`florian@prod:${cwd}$`;
 },true);
-def('cat','afficher un fichier ou un projet',args=>{
-  let t=(args[0]||'').replace(/\/$/,'');
-  if(!t){print('usage : cat &lt;fichier&gt;  (ex. cat projets/moosefs)','d');return}
-  if(cwd==='~/projets'&&!t.startsWith('projets/'))t='projets/'+t;
-  if(fichiers[t]){run(fichiers[t]);return}
-  const p=projets.find(p=>'projets/'+p.id===t);
-  if(!p){print(`cat: ${esc(t)}: Aucun fichier ou dossier de ce type`,'c');return}
+def('cat',L('afficher un fichier ou un projet','show a file or a project'),args=>{
+  const a=args[0];
+  if(!a){print(L(`usage : cat &lt;fichier&gt;  (ex. cat ${PD}/moosefs)`,`usage: cat &lt;file&gt;  (e.g. cat ${PD}/moosefs)`),'d');return}
+  const t=resolve(a);
+  if(isDir(t)){print(`cat: ${esc(a)}: ${L('Est un dossier','Is a directory')}`,'c');return}
+  if(!isFile(t)){print(`cat: ${esc(a)}: ${NOENT}`,'c');return}
+  const name=t.slice(t.lastIndexOf('/')+1);
+  if(t.startsWith(HOME+'/')&&fichiers[name]&&t===HOME+'/'+name){run(fichiers[name]);return}
+  const p=projets.find(p=>p.id===name);
   print(`<span class="b"># ${p.titre}</span>`);print(`<span class="p">stack</span>    ${p.stack}`);
-  print(`<span class="p">contexte</span> ${p.desc}`);
-  print(`<span class="p">résultat</span> ${ph('un chiffre ou un effet mesurable à ajouter')}`);
-  if(p.demo)print(`<span class="p">essayer</span>  tapez <span class="g">${p.demo}</span>`);
+  print(`<span class="p">${L('contexte','context ')}</span> ${p.desc}`);
+  if(p.demo)print(`<span class="p">${L('essayer ','try it  ')}</span> ${L('tapez','type')} <span class="g">${esc(p.demo)}</span>`);
 });
-def('projets','mes réalisations',()=>{
-  projets.forEach((p,i)=>print(`<span class="c">${String(i+1).padStart(2)}</span>  <span class="b">${p.titre.padEnd(31)}</span><span class="d">${p.stack}</span>`));
-  print('<span class="d">cat projets/&lt;nom&gt; pour le détail, ls projets pour les noms</span>');
+def(PD,L('mes réalisations','what I have built'),()=>{
+  projets.forEach((p,i)=>print(`<span class="c">${String(i+1).padStart(2)}</span>  <span class="b">${p.titre.padEnd(34)}</span><span class="d">${p.stack}</span>`));
+  print(`<span class="d">cat ${PD}/&lt;${L('nom','name')}&gt; ${L('pour le détail','for details')}, ls ${PD} ${L('pour les noms','for the names')}</span>`);
 });
-def('skills','compétences techniques',()=>{
-  for(const [n,l] of skills) print(`<span class="p">${n.padEnd(21)}</span>${l.map(x=>`<span class="g">${x}</span>`).join('<span class="d"> · </span>')}`);
+def('skills',L('compétences techniques','technical skills'),()=>{
+  for(const [n,l] of skills) print(`<span class="p">${n.padEnd(26)}</span>${l.map(x=>`<span class="g">${x}</span>`).join('<span class="d"> · </span>')}`);
 });
-def('atouts','savoir-être, langues, loisirs',()=>{
-  print(`<span class="p">atouts  </span> gestion du temps · résolution de problèmes · autonomie · esprit d'équipe`);
-  print(`<span class="p">langues </span> français (natif) · anglais (TOEIC 800/990)`);
-  print(`<span class="p">loisirs </span> échecs · VTT · musique, DJ pour anniversaires et mariages`);
+def(L('atouts','strengths'),L('savoir-être, langues, loisirs','soft skills, languages, hobbies'),()=>{
+  print(L(`<span class="p">atouts  </span> gestion du temps · résolution de problèmes · autonomie · esprit d'équipe`,`<span class="p">strengths</span> time management · problem solving · autonomy · team spirit`));
+  print(L(`<span class="p">langues </span> français (natif) · anglais (TOEIC 800/990)`,`<span class="p">languages</span> French (native) · English (TOEIC 800/990)`));
+  print(L(`<span class="p">loisirs </span> échecs · VTT · musique, DJ pour anniversaires et mariages`,`<span class="p">hobbies  </span> chess · mountain biking · music, DJ for birthdays and weddings`));
 });
-def('git','git log : mon parcours',args=>{
-  if(args[0]!=='log'){print('essayez : git log','d');return}
+def('git',L('git log : mon parcours','git log: my career'),args=>{
+  if(args[0]!=='log'){print(L('essayez : git log','try: git log'),'d');return}
   for(const [h,date,role,org,txt] of carriere){
     print(`<span class="y">commit ${h}</span>${h==='a1f3c2e'?' <span class="p">(HEAD -&gt; main)</span>':''}`);
     print(`<span class="d">Date:</span>   ${date}`);print(`    <span class="b">${role}</span>, ${org}`);if(txt)print(`    ${txt}`);print('');
   }
 });
-def('contact','me joindre',()=>{
+def('contact',L('me joindre','get in touch'),()=>{
   print(`<span class="p">email   </span> florianjeandenans@thrallweb.fr`);
   print(`<span class="p">linkedin</span> <a href="https://www.linkedin.com/in/florian-jeandenans" target="_blank" rel="noopener">linkedin.com/in/florian-jeandenans</a>`);
   print(`<span class="p">github  </span> <a href="https://github.com/flo2517" target="_blank" rel="noopener">github.com/flo2517</a>`);
-  print(`<span class="p">zone    </span> Genève, Haute-Savoie`);
+  print(`<span class="p">${L('zone    ','area    ')}</span> ${L('Genève, Haute-Savoie','Geneva, Haute-Savoie')}`);
 });
-def('cv','télécharger le CV',()=>print(`cv.pdf : ${ph('lien vers le CV à ajouter une fois le site hébergé')}`),true);
-def('rag','rejoué : poser une question aux logs',async args=>{
-  const q=esc(args.join(' ')||'pourquoi es-data-2 est lent ?');
-  print(`<span class="d">Rejoué : le RAG sur les logs, servi par le serveur d'inférence (2× L40S)</span>`);
-  print(`<span class="p">question</span> ${q}`);
-  const steps=['embedding de la question','recherche des 4 passages les plus proches dans l\'index des logs','génération de la réponse'];
+def('cv',L('télécharger le CV','download the CV'),()=>print(`cv.pdf : ${ph(L('lien vers le CV à ajouter une fois le site hébergé','link to the CV, to be added'))}`),true);
+def('rag',RJ+L('poser une question aux logs','ask the logs a question'),async args=>{
+  const q=esc(args.join(' ')||L('pourquoi es-data-2 est lent ?','why is es-data-2 slow?'));
+  print(`<span class="d">${L('Rejoué : le RAG sur les logs, servi par le serveur d\'inférence (2× L40S)','Replayed: RAG over the logs, served by the inference server (2× L40S)')}</span>`);
+  print(`<span class="p">${L('question','question')}</span> ${q}`);
+  const steps=[L('embedding de la question','embedding the question'),L('recherche des 4 passages les plus proches dans l\'index des logs','searching the log index for the 4 closest passages'),L('génération de la réponse','generating the answer')];
   for(const st of steps){if(cancel)return;print(`<span class="y">…</span> ${st}`);await sleep(reduce?0:700)}
   [['0.89','es-data-2 kernel: blk_update_request: I/O error, dev sdc'],['0.84','naemon: SERVICE ALERT: es-data-2;Disk latency;WARNING'],['0.81','vmagent: es-data-2 node_disk_io_time 97 %'],['0.77','elasticsearch: [es-data-2] slow query, took 4.2s']]
   .forEach(([sc,t])=>print(`  <span class="g">${sc}</span>  <span class="d">${t}</span>`));
   await sleep(reduce?0:500);if(cancel)return;
-  print(`<span class="b">réponse</span> Le disque sdc de es-data-2 renvoie des erreurs d'I/O et sature à 97 %. Les requêtes lentes viennent de là. Piste : sortir le nœud du cluster, remplacer le disque, laisser les réplicas se reconstruire.`);
+  print(`<span class="b">${L('réponse','answer')}</span> ${L('Le disque sdc de es-data-2 renvoie des erreurs d\'I/O et sature à 97 %. Les requêtes lentes viennent de là. Piste : sortir le nœud du cluster, remplacer le disque, laisser les réplicas se reconstruire.','Disk sdc on es-data-2 is returning I/O errors and is 97% saturated. That is where the slow queries come from. Next step: take the node out of the cluster, replace the disk, let the replicas rebuild.')}`);
   print(REPLAY);
 });
-def('restic','rejoué : restic snapshots',args=>{
-  if(args[0]!=='snapshots'){print('essayez : restic snapshots','d');return}
-  print('<span class="b">ID        Date                 Hôte        Tags    Taille</span>');
+def('restic',RJ+'restic snapshots',args=>{
+  if(args[0]!=='snapshots'){print(L('essayez : restic snapshots','try: restic snapshots'),'d');return}
+  print(`<span class="b">ID        Date                 ${L('Hôte       ','Host       ')} Tags    ${L('Taille','Size')}</span>`);
   const d=new Date();
   [['4f2a9c1e','es-data-1','daily','182.4 GiB'],['a91b03d7','web-01','daily','12.7 GiB'],['7c3e55f0','manager-db','hourly','3.1 GiB'],['e0d4b812','wazuh-mgr','daily','24.9 GiB']]
-  .forEach((r,i)=>{const t=new Date(d-i*3600e3*(i<2?1:5));print(`${r[0]}  ${t.toLocaleDateString('fr-FR')} ${t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}     ${r[1].padEnd(12)}${r[2].padEnd(8)}${r[3]}`)});
-  print('<span class="g">4 snapshots</span>, dépôt chiffré et dédupliqué sur MooseFS');print(REPLAY);
+  .forEach((r,i)=>{const t=new Date(d-i*3600e3*(i<2?1:5));print(`${r[0]}  ${t.toLocaleDateString(LOC)} ${t.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}     ${r[1].padEnd(12)}${r[2].padEnd(8)}${r[3]}`)});
+  print(L('<span class="g">4 snapshots</span>, dépôt chiffré et dédupliqué sur MooseFS','<span class="g">4 snapshots</span>, encrypted and deduplicated repository on MooseFS'));print(REPLAY);
 });
-def('mfscli','rejoué : état du cluster MooseFS',args=>{
-  print('<span class="b">chunkserver       chunks     espace utilisé    état</span>');
+def('mfscli',RJ+L('état du cluster MooseFS','MooseFS cluster status'),args=>{
+  print(`<span class="b">chunkserver       chunks     ${L('espace utilisé    état','space used        state')}</span>`);
   ['mfs-cs1','mfs-cs2','mfs-cs3','mfs-cs4'].forEach((n,i)=>print(`${n.padEnd(18)}${String(412000+i*3117).padEnd(11)}${(61+i*2)} %              <span class="g">OK</span>`));
-  print('Objectif de réplication : 2 copies · chunks sous-répliqués : <span class="g">0</span> · capacité totale de l\'ordre de 350 TiB');print(REPLAY);
+  print(L('Objectif de réplication : 2 copies · chunks sous-répliqués : <span class="g">0</span> · capacité totale de l\'ordre de 350 TiB','Replication goal: 2 copies · undergoal chunks: <span class="g">0</span> · total capacity around 350 TiB'));print(REPLAY);
 });
-def('mc','rejoué : état du cluster MinIO',args=>{
-  if(args.join(' ')!=='admin info'){print('essayez : mc admin info','d');return}
-  for(let n=1;n<=4;n++){print(`<span class="g">●</span> minio-${n}.lan:9000`);print(`   Uptime: 212 jours · Drives: <span class="g">4/4 OK</span> · Network: 4/4 OK`)}
-  print('<span class="b">16 disques en ligne, 0 hors ligne.</span> Erasure coding · près de 200 TiB');print(REPLAY);
+def('mc',RJ+L('état du cluster MinIO','MinIO cluster status'),args=>{
+  if(args.join(' ')!=='admin info'){print(L('essayez : mc admin info','try: mc admin info'),'d');return}
+  for(let n=1;n<=4;n++){print(`<span class="g">●</span> minio-${n}.lan:9000`);print(`   Uptime: 212 ${L('jours','days')} · Drives: <span class="g">4/4 OK</span> · Network: 4/4 OK`)}
+  print(L('<span class="b">16 disques en ligne, 0 hors ligne.</span> Erasure coding · près de 200 TiB','<span class="b">16 drives online, 0 offline.</span> Erasure coding · close to 200 TiB'));print(REPLAY);
 });
-def('nvidia-smi','rejoué : GPU du serveur d\'inférence',()=>{
-  print('<span class="b">GPU  Nom                  Temp  Conso       Mémoire          Util</span>');
+def('nvidia-smi',RJ+L('GPU du serveur d\'inférence','GPUs of the inference server'),()=>{
+  print(`<span class="b">GPU  ${L('Nom','Name')}                 Temp  ${L('Conso','Power')}       ${L('Mémoire','Memory ')}          Util</span>`);
   [0,1].forEach(i=>{const u=Math.floor(40+Math.random()*50),m=Math.floor(28+Math.random()*14);
     print(`  ${i}  NVIDIA L40S          ${54+i*3}°C  ${180+u}W / 350W  ${m}GiB / 48GiB    <span class="${u>80?'c':'g'}">${u}%</span>`)});
-  print('<span class="d">Processus : serveur d\'inférence (analyse de logs)</span>');print(REPLAY);
+  print(`<span class="d">${L('Processus : serveur d\'inférence (analyse de logs)','Processes: inference server (log analysis)')}</span>`);print(REPLAY);
 });
-def('docker','rejoué : docker ps',args=>{
-  if(args[0]!=='ps'){print('essayez : docker ps','d');return}
+def('docker',RJ+'docker ps',args=>{
+  if(args[0]!=='ps'){print(L('essayez : docker ps','try: docker ps'),'d');return}
   print('<span class="b">CONTAINER ID  IMAGE                         STATUS       PORTS</span>');
   [['3f9a1c0b2d11','grafana/grafana','Up 12 days','3000/tcp'],['b71e44c9a020','victoriametrics/victoria-metrics','Up 12 days','8428/tcp'],['9c2d7e11fa3b','elasticsearch:8','Up 30 days','9200/tcp'],['e01a5b6c7d8e','app-gestion-parc:latest','Up 3 days','443/tcp']]
   .forEach(r=>print(`${r[0]}  ${r[1].padEnd(30)}<span class="g">${r[2].padEnd(13)}</span>${r[3]}`));
@@ -249,23 +270,24 @@ def('docker','rejoué : docker ps',args=>{
 /* ---- Commandes live : lisent le vrai cluster qui sert ce site (/api/live/*) ---- */
 async function live(what){
   let r,b;
-  try{r=await fetch('/api/live/'+what,{signal:AbortSignal.timeout(7000)});b=await r.json()}catch(e){throw new Error('données live injoignables. Sur thrallweb.fr, cette commande lit le vrai cluster.')}
-  if(!r.ok)throw new Error(b.message||('HTTP '+r.status));
+  try{r=await fetch('/api/live/'+what,{signal:AbortSignal.timeout(7000)});b=await r.json()}catch(e){throw new Error(L('données live injoignables. Sur thrallweb.fr, cette commande lit le vrai cluster.','live data unreachable. On thrallweb.fr, this command reads the real cluster.'))}
+  if(!r.ok)throw new Error(window.tmsg(b.message)||('HTTP '+r.status));
   return b;
 }
-const dur=s=>{s=Math.max(0,Math.round(s));return s<60?s+'s':s<3600?Math.floor(s/60)+'m'+String(s%60).padStart(2,'0')+'s':s<172800?Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/86400)+'j'};
+const dur=s=>{s=Math.max(0,Math.round(s));return s<60?s+'s':s<3600?Math.floor(s/60)+'m'+String(s%60).padStart(2,'0')+'s':s<172800?Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/86400)+L('j','d')};
 const gib=b=>(b/1073741824).toFixed(1)+' Gi',mib=b=>Math.round(b/1048576)+' Mi';
-const REPLAY='<span class="d">Rejoué : reconstitution de mon travail chez SKINsoft. Ces systèmes ne sont pas publics, les valeurs sont des exemples.</span>';
+const REPLAY=`<span class="d">${L('Rejoué : reconstitution de mon travail chez SKINsoft. Ces systèmes ne sont pas publics, les valeurs sont des exemples.','Replayed: a reconstruction of my work at SKINsoft. These systems are not public, the values are examples.')}</span>`;
+const AGO=x=>L('il y a '+x,x+' ago');
 
-def('deploy','live : le dernier vrai déploiement de ce site',async()=>{
+def('deploy',LV+L('le dernier vrai déploiement de ce site','the latest real deployment of this site'),async()=>{
   print('<span class="d">GET /api/live/deploys (API GitHub Actions + cluster)</span>');
-  const d=await live('deploys');const L=d.last;
-  if(!L){print('aucun déploiement réussi trouvé','y');return}
-  const r=L.run;
+  const d=await live('deploys');const last=d.last;
+  if(!last){print(L('aucun déploiement réussi trouvé','no successful deployment found'),'y');return}
+  const r=last.run;
   print(`commit <span class="p">${esc(r.head_sha.slice(0,7))}</span> ${esc(r.display_title)}`);
-  print(`<span class="d">poussé il y a ${ago(r.created_at)} · rejoué en accéléré, durées réelles · <a href="${esc(r.html_url)}" target="_blank" rel="noopener">voir le run sur GitHub</a></span>`);
+  print(`<span class="d">${L('poussé','pushed')} ${AGO(ago(r.created_at))} · ${L('rejoué en accéléré, durées réelles','replayed fast, real durations')} · <a href="${esc(r.html_url)}" target="_blank" rel="noopener">${L('voir le run sur GitHub','see the run on GitHub')}</a></span>`);
   let job='';
-  for(const s of L.steps){
+  for(const s of last.steps){
     if(cancel)return;
     if(s.job!==job){job=s.job;print(`<span class="b">${esc(job)}</span>`)}
     const name=esc(s.name.replace(/^Run /,'').slice(0,46).padEnd(46));
@@ -276,28 +298,28 @@ def('deploy','live : le dernier vrai déploiement de ce site',async()=>{
     l.innerHTML=`  <span class="g">✔</span> ${name} <span class="g">${s.seconds.toFixed(0)} s</span>`;
   }
   print('<span class="b">argocd</span>');
-  print(`  <span class="g">✔</span> ${'sync auto : nouveau tag lu dans Git'.padEnd(46)} <span class="d">rolling update, jamais moins de 3 pods prêts</span>`);
-  if(d.rollout_at)print(`  <span class="g">✔</span> ${'rollout de la version en ligne'.padEnd(46)} <span class="g">il y a ${ago(d.rollout_at)}</span>`);
+  print(`  <span class="g">✔</span> ${L('sync auto : nouveau tag lu dans Git','auto sync: new tag read from Git').padEnd(46)} <span class="d">${L('rolling update, jamais moins de 3 pods prêts','rolling update, never fewer than 3 ready pods')}</span>`);
+  if(d.rollout_at)print(`  <span class="g">✔</span> ${L('rollout de la version en ligne','rollout of the live version').padEnd(46)} <span class="g">${AGO(ago(d.rollout_at))}</span>`);
   const tot=(new Date(r.updated_at)-new Date(r.created_at))/1000;
-  print(`<span class="g b">Du git push à la prod : CI en ${dur(tot)}, puis Argo CD.</span> Version servie : <span class="p">${esc((d.current_sha||'dev').slice(0,7))}</span>`);
-  print('<span class="b">Derniers runs</span>');
-  (d.runs||[]).slice(0,5).forEach(x=>print(`  ${x.conclusion==='success'?'<span class="g">✔</span>':x.status!=='completed'?'<span class="y">…</span>':'<span class="c">✗</span>'} ${esc(x.head_sha.slice(0,7))}  <span class="d">${('il y a '+ago(x.created_at)).padEnd(10)}</span> ${esc(x.display_title.slice(0,64))}`));
+  print(L(`<span class="g b">Du git push à la prod : CI en ${dur(tot)}, puis Argo CD.</span> Version servie : `,`<span class="g b">From git push to production: CI in ${dur(tot)}, then Argo CD.</span> Version served: `)+`<span class="p">${esc((d.current_sha||'dev').slice(0,7))}</span>`);
+  print(`<span class="b">${L('Derniers runs','Latest runs')}</span>`);
+  (d.runs||[]).slice(0,5).forEach(x=>print(`  ${x.conclusion==='success'?'<span class="g">✔</span>':x.status!=='completed'?'<span class="y">…</span>':'<span class="c">✗</span>'} ${esc(x.head_sha.slice(0,7))}  <span class="d">${AGO(ago(x.created_at)).padEnd(10)}</span> ${esc(x.display_title.slice(0,64))}`));
 });
-def('top','live : charge des VM et pods les plus gourmands',async()=>{
-  print('<span class="d">Vraies mesures du cluster (node-exporter et cAdvisor, via VictoriaMetrics), toutes les 2 s. q ou Ctrl+C pour quitter, arrêt seul après 20 s.</span>');
+def('top',LV+L('charge des VM et pods les plus gourmands','VM load and the hungriest pods'),async()=>{
+  print(`<span class="d">${L('Vraies mesures du cluster (node-exporter et cAdvisor, via VictoriaMetrics), toutes les 2 s. q ou Ctrl+C pour quitter, arrêt seul après 20 s.','Real cluster measurements (node-exporter and cAdvisor, via VictoriaMetrics), every 2 s. q or Ctrl+C to quit, stops by itself after 20 s.')}</span>`);
   const box=print('');const s=performance.now();
   while(!cancel&&performance.now()-s<20000){
     const d=await live('top');
-    let h=`top - ${new Date(d.at).toLocaleTimeString('fr-FR')} · ${d.nodes.length} VM · uptime ${dur(Math.max(...d.nodes.map(x=>x.uptime_s)))}\n`;
+    let h=`top - ${new Date(d.at).toLocaleTimeString(LOC)} · ${d.nodes.length} VM · uptime ${dur(Math.max(...d.nodes.map(x=>x.uptime_s)))}\n`;
     d.nodes.forEach(x=>{h+=`<span class="p">${esc(x.name).padEnd(6)}</span> CPU ${bar(x.cpu*100)} ${(x.cpu*100).toFixed(1).padStart(5)} %  MEM ${bar(x.mem*100)} ${(x.mem*100).toFixed(0).padStart(3)} %  load ${x.load.map(v=>v.toFixed(2)).join(' ')}\n`});
     h+=`\n<span class="b">${'NAMESPACE'.padEnd(12)}${'POD'.padEnd(40)}${'NODE'.padEnd(7)}  %CPU      MEM</span>\n`;
     h+=d.pods.slice(0,8).map(p=>{const c=p.cpu*100;return `${esc(p.ns).padEnd(12)}${esc(p.pod.slice(0,38)).padEnd(40)}${esc(p.node).padEnd(7)}<span class="${c>50?'c':c>15?'y':'g'}">${c.toFixed(1).padStart(6)}</span> ${mib(p.mem_bytes).padStart(8)}`}).join('\n');
     box.innerHTML=h;term.scrollTop=term.scrollHeight;
     for(let i=0;i<20&&!cancel;i++)await sleep(100);
   }
-  print('<span class="d">top terminé · %CPU en pourcentage d\'un cœur</span>');
+  print(`<span class="d">${L('top terminé · %CPU en pourcentage d\'un cœur','top finished · %CPU as a percentage of one core')}</span>`);
 });
-def('kubectl','live : kubectl get pods / nodes',async args=>{
+def('kubectl',LV+'kubectl get pods / nodes',async args=>{
   const a=args.join(' ');
   if(/^get (nodes?|no)$/.test(a)){
     const [{body:s},v]=await Promise.all([liveApi('/api/status'),live('vms')]);
@@ -306,65 +328,65 @@ def('kubectl','live : kubectl get pods / nodes',async args=>{
     return;
   }
   const m=a.match(/^get (?:pods?|po)(?:\s+(-A|--all-namespaces|-n\s+([\w-]+)))?$/);
-  if(!m){print('essayez : kubectl get pods -A · kubectl get pods -n monitoring · kubectl get nodes','d');return}
+  if(!m){print(L('essayez : ','try: ')+'kubectl get pods -A · kubectl get pods -n monitoring · kubectl get nodes','d');return}
   const all=!!m[1]&&!m[2],ns=m[2]||'portfolio';
   const ps=(await live('pods')).pods.filter(p=>all||p.ns===ns);
   if(!ps.length){print(`No resources found in ${esc(ns)} namespace.`);return}
   print(`<span class="b">${all?'NAMESPACE'.padEnd(13):''}${'NAME'.padEnd(52)}READY  ${'STATUS'.padEnd(11)}RESTARTS  ${'AGE'.padEnd(7)}NODE</span>`);
   ps.forEach(p=>print(`${all?esc(p.ns).padEnd(13):''}${esc(p.pod).padEnd(52)}${(p.ready+'/'+p.total).padEnd(7)}<span class="${p.phase==='Running'?'g':p.phase==='Succeeded'?'d':'y'}">${esc(p.phase).padEnd(11)}</span>${String(p.restarts).padEnd(10)}${dur(p.age_s).padEnd(7)}${esc(p.node)}`));
-  print(`<span class="d">${ps.length} pods, lus à l'instant (kube-state-metrics)</span>`);
+  print(`<span class="d">${L(`${ps.length} pods, lus à l'instant (kube-state-metrics)`,`${ps.length} pods, read just now (kube-state-metrics)`)}</span>`);
 });
-def('virsh','live : les VM KVM qui portent ce cluster',async args=>{
-  if(args[0]!=='list'){print('essayez : virsh list','d');return}
+def('virsh',LV+L('les VM KVM qui portent ce cluster','the KVM VMs running this cluster'),async args=>{
+  if(args[0]!=='list'){print(L('essayez : virsh list','try: virsh list'),'d');return}
   const d=await live('vms');
-  print(`<span class="b"> Id   ${'Nom'.padEnd(9)}${'État'.padEnd(23)}vCPU   ${'RAM'.padEnd(9)}${'Uptime'.padEnd(9)}Noyau</span>`);
-  d.vms.forEach((v,i)=>print(` ${String(i+1).padEnd(4)} ${esc(v.name).padEnd(9)}<span class="g">${"en cours d'exécution".padEnd(23)}</span>${String(v.vcpu).padEnd(7)}${gib(v.mem_bytes).padEnd(9)}${dur(v.uptime_s).padEnd(9)}${esc(v.kernel)}`));
-  print(`<span class="d">${esc(d.host)} · VM créées par Terraform (provider libvirt), disques qcow2 sur RAID1 SSD</span>`);
-  print('<span class="d">Au travail, même outillage sur 90 serveurs et 310 VM.</span>');
+  print(`<span class="b"> Id   ${L('Nom','Name').padEnd(9)}${L('État','State').padEnd(23)}vCPU   ${'RAM'.padEnd(9)}${'Uptime'.padEnd(9)}${L('Noyau','Kernel')}</span>`);
+  d.vms.forEach((v,i)=>print(` ${String(i+1).padEnd(4)} ${esc(v.name).padEnd(9)}<span class="g">${L("en cours d'exécution",'running').padEnd(23)}</span>${String(v.vcpu).padEnd(7)}${gib(v.mem_bytes).padEnd(9)}${dur(v.uptime_s).padEnd(9)}${esc(v.kernel)}`));
+  print(`<span class="d">${esc(d.host)} · ${L('VM créées par Terraform (provider libvirt), disques qcow2 sur RAID1 SSD','VMs created by Terraform (libvirt provider), qcow2 disks on SSD RAID1')}</span>`);
+  print(`<span class="d">${L('Au travail, même outillage sur 90 serveurs et 310 VM.','At work, the same tooling on 90 servers and 310 VMs.')}</span>`);
 });
-def('probe','live : le site vu de l\'extérieur (sonde sur un VPS)',async()=>{
+def('probe',LV+L('le site vu de l\'extérieur (sonde sur un VPS)','the site seen from outside (probe on a VPS)'),async()=>{
   const d=await live('probe');
-  print(`<span class="b">blackbox_exporter</span> depuis ${esc(d.location)} vers ${esc(d.target)}, toutes les ${d.interval_s} s`);
-  print(`état     ${d.up?'<span class="g">UP</span>':'<span class="c">DOWN</span>'} · HTTP ${d.status_code} · ${(d.duration_s*1000).toFixed(0)} ms · mesuré il y a ${ago(new Date(d.last_seen*1000))}`);
-  const ph=d.phases||{};print('phases   '+['resolve','connect','tls','processing','transfer'].map(k=>`${k} ${((ph[k]||0)*1000).toFixed(1)} ms`).join(' · '));
-  print(`dispo    24 h <span class="b">${(d.avail_24h*100).toFixed(2)} %</span> · 30 j <span class="b">${(d.avail_30d*100).toFixed(3)} %</span>`);
-  if(d.cert_expiry)print(`TLS      certificat encore valide ${Math.floor((d.cert_expiry*1000-Date.now())/864e5)} jours`);
-  if(d.spark?.length){const mx=Math.max(...d.spark);print('1 h      '+d.spark.map(v=>'▁▂▃▄▅▆▇█'[Math.min(7,Math.floor(v/mx*7.99))]).join('')+`  <span class="d">latence, max ${(mx*1000).toFixed(0)} ms</span>`)}
-  print('<span class="d">VPS OpenStack créé par Terraform. vmagent renvoie les mesures au cluster derrière Cloudflare Access : c\'est cette sonde qui calcule le SLO.</span>');
+  print(L(`<span class="b">blackbox_exporter</span> depuis ${esc(d.location)} vers ${esc(d.target)}, toutes les ${d.interval_s} s`,`<span class="b">blackbox_exporter</span> from ${esc(d.location)} to ${esc(d.target)}, every ${d.interval_s} s`));
+  print(`${L('état    ','state   ')} ${d.up?'<span class="g">UP</span>':'<span class="c">DOWN</span>'} · HTTP ${d.status_code} · ${(d.duration_s*1000).toFixed(0)} ms · ${L('mesuré','measured')} ${AGO(ago(new Date(d.last_seen*1000)))}`);
+  const phs=d.phases||{};print('phases   '+['resolve','connect','tls','processing','transfer'].map(k=>`${k} ${((phs[k]||0)*1000).toFixed(1)} ms`).join(' · '));
+  print(`${L('dispo   ','uptime  ')} 24 h <span class="b">${(d.avail_24h*100).toFixed(2)} %</span> · 30 ${L('j','d')} <span class="b">${(d.avail_30d*100).toFixed(3)} %</span>`);
+  if(d.cert_expiry)print(L(`TLS      certificat encore valide ${Math.floor((d.cert_expiry*1000-Date.now())/864e5)} jours`,`TLS      certificate valid for another ${Math.floor((d.cert_expiry*1000-Date.now())/864e5)} days`));
+  if(d.spark?.length){const mx=Math.max(...d.spark);print('1 h      '+d.spark.map(v=>'▁▂▃▄▅▆▇█'[Math.min(7,Math.floor(v/mx*7.99))]).join('')+`  <span class="d">${L('latence','latency')}, max ${(mx*1000).toFixed(0)} ms</span>`)}
+  print(`<span class="d">${L('VPS OpenStack créé par Terraform. vmagent renvoie les mesures au cluster derrière Cloudflare Access : c\'est cette sonde qui calcule le SLO.','OpenStack VPS created by Terraform. vmagent ships the measurements back to the cluster behind Cloudflare Access: this probe is what the SLO is computed from.')}</span>`);
 });
-def('ping','live : aller-retour depuis votre navigateur',async args=>{
+def('ping',LV+L('aller-retour depuis votre navigateur','round trip from your browser'),async args=>{
   const host=location.hostname||'thrallweb.fr';
-  if(args[0]&&args[0]!==host)print(`Un navigateur ne sait ni envoyer d'ICMP ni viser un autre site : je mesure un aller-retour HTTPS vers ${esc(host)}.`,'d');
-  print(`PING ${esc(host)} (GET /healthz) depuis votre navigateur`);
+  if(args[0]&&args[0]!==host)print(L(`Un navigateur ne sait ni envoyer d'ICMP ni viser un autre site : je mesure un aller-retour HTTPS vers ${esc(host)}.`,`A browser can neither send ICMP nor target another site: I measure an HTTPS round trip to ${esc(host)} instead.`),'d');
+  print(L(`PING ${esc(host)} (GET /healthz) depuis votre navigateur`,`PING ${esc(host)} (GET /healthz) from your browser`));
   const t=[];
   for(let i=1;i<=5&&!cancel;i++){
     const s=performance.now();
-    try{await fetch('/healthz?seq='+i+'&t='+Date.now(),{cache:'no-store'});const v=performance.now()-s;t.push(v);print(`réponse de ${esc(host)} : seq=${i} temps=${v.toFixed(1)} ms`)}catch(e){print(`seq=${i} perdu`,'c')}
+    try{await fetch('/healthz?seq='+i+'&t='+Date.now(),{cache:'no-store'});const v=performance.now()-s;t.push(v);print(L(`réponse de ${esc(host)} : seq=${i} temps=${v.toFixed(1)} ms`,`reply from ${esc(host)}: seq=${i} time=${v.toFixed(1)} ms`))}catch(e){print(L(`seq=${i} perdu`,`seq=${i} lost`),'c')}
     await sleep(reduce?0:600);
   }
   if(!t.length)return;
-  print(`--- ${esc(host)} ---\n5 envoyés, ${t.length} reçus · min/moy/max = ${Math.min(...t).toFixed(1)}/${(t.reduce((a,b)=>a+b)/t.length).toFixed(1)}/${Math.max(...t).toFixed(1)} ms`);
-  print('<span class="d">Chaque requête traverse Cloudflare, le tunnel et l\'un des 3 pods : c\'est la latence réelle de bout en bout.</span>');
+  print(`--- ${esc(host)} ---\n`+L(`5 envoyés, ${t.length} reçus · min/moy/max`,`5 sent, ${t.length} received · min/avg/max`)+` = ${Math.min(...t).toFixed(1)}/${(t.reduce((a,b)=>a+b)/t.length).toFixed(1)}/${Math.max(...t).toFixed(1)} ms`);
+  print(`<span class="d">${L('Chaque requête traverse Cloudflare, le tunnel et l\'un des 3 pods : c\'est la latence réelle de bout en bout.','Each request goes through Cloudflare, the tunnel and one of the pods: this is the real end-to-end latency.')}</span>`);
 });
-def('traceroute','live : le chemin de votre requête jusqu\'au pod',async()=>{
-  print(`traceroute vers ${esc(location.hostname)}, reconstitué à partir de ce que chaque étage annonce`);
+def('traceroute',LV+L('le chemin de votre requête jusqu\'au pod','the path of your request to the pod'),async()=>{
+  print(L(`traceroute vers ${esc(location.hostname)}, reconstitué à partir de ce que chaque étage annonce`,`traceroute to ${esc(location.hostname)}, rebuilt from what each layer reports`));
   let colo='',loc='';
   try{const kv=Object.fromEntries((await (await fetch('/cdn-cgi/trace',{cache:'no-store'})).text()).trim().split('\n').map(l=>l.split('=')));colo=kv.colo||'';loc=kv.loc||''}catch(e){}
   const s0=performance.now();const {body:s}=await liveApi('/api/status');const rtt=performance.now()-s0;
   let cf=[];try{cf=(await live('pods')).pods.filter(p=>p.ns==='cloudflared')}catch(e){}
   const hops=[
-    ['votre navigateur',loc?'pays : '+esc(loc):''],
-    [colo?`Cloudflare, datacenter ${esc(colo)}`:'Cloudflare','TLS, cache, protection DDoS'],
-    ['Cloudflare Tunnel','connexion sortante : aucun port ouvert chez moi'],
-    [`cloudflared, ${cf.length||2} réplicas`,cf.length?'sur '+cf.map(p=>esc(p.node)).join(', '):''],
-    ['Service Kubernetes portfolio','répartit entre les 3 pods'],
-    [`pod ${esc(s.served_by.pod)}`,`sur la VM ${esc(s.served_by.node)}`],
-    ['hyperviseur KVM','mon serveur perso, Debian 12'],
+    [L('votre navigateur','your browser'),loc?L('pays : ','country: ')+esc(loc):''],
+    [colo?L(`Cloudflare, datacenter ${esc(colo)}`,`Cloudflare, ${esc(colo)} datacenter`):'Cloudflare',L('TLS, cache, protection DDoS','TLS, cache, DDoS protection')],
+    ['Cloudflare Tunnel',L('connexion sortante : aucun port ouvert chez moi','outbound connection: no port open at home')],
+    [`cloudflared, ${cf.length||2} ${L('réplicas','replicas')}`,cf.length?L('sur ','on ')+cf.map(p=>esc(p.node)).join(', '):''],
+    [L('Service Kubernetes portfolio','portfolio Kubernetes Service'),L('répartit entre les pods prêts','spreads across the ready pods')],
+    [`pod ${esc(s.served_by.pod)}`,L(`sur la VM ${esc(s.served_by.node)}`,`on VM ${esc(s.served_by.node)}`)],
+    [L('hyperviseur KVM','KVM hypervisor'),L('mon serveur perso, Debian 12','my personal server, Debian 12')],
   ];
   for(let i=0;i<hops.length&&!cancel;i++){await sleep(reduce?0:350);print(`${String(i+1).padStart(2)}  ${hops[i][0]}  <span class="d">${hops[i][1]}</span>`)}
-  print(`<span class="g">aller-retour complet : ${rtt.toFixed(0)} ms</span> <span class="d">(GET /api/status, mesuré à l'instant)</span>`);
+  print(L(`<span class="g">aller-retour complet : ${rtt.toFixed(0)} ms</span> <span class="d">(GET /api/status, mesuré à l'instant)</span>`,`<span class="g">full round trip: ${rtt.toFixed(0)} ms</span> <span class="d">(GET /api/status, measured just now)</span>`));
 });
-def('curl','live : curl sur ce site (Elasticsearch : rejoué)',async args=>{
+def('curl',LV+L('curl sur ce site (Elasticsearch : rejoué)','curl on this site (Elasticsearch: replayed)'),async args=>{
   const a=args.join(' ');
   if(a.includes('_cluster/health')){
     const sh=Math.floor(380+Math.random()*20);
@@ -372,66 +394,68 @@ def('curl','live : curl sur ce site (Elasticsearch : rejoué)',async args=>{
     print(REPLAY);return;
   }
   const m=a.match(/(\/(?:healthz|readyz|metrics|api\/status|api\/live\/\w+))/);
-  if(!m){print('essayez : curl thrallweb.fr/healthz · curl /api/status · curl /api/live/probe · curl es:9200/_cluster/health (rejoué)','d');return}
+  if(!m){print(L('essayez : ','try: ')+'curl thrallweb.fr/healthz · curl /api/status · curl /api/live/probe · curl es:9200/_cluster/health ('+L('rejoué','replayed')+')','d');return}
   const s=performance.now();const r=await fetch(m[1],{cache:'no-store'});const txt=await r.text();
   print(`<span class="d">HTTP ${r.status} · ${(performance.now()-s).toFixed(0)} ms · ${esc(r.headers.get('content-type')||'')}</span>`);
   let o=txt;try{o=JSON.stringify(JSON.parse(txt),null,2)}catch(e){}
-  const ls=o.split('\n');print(esc(ls.slice(0,40).join('\n'))+(ls.length>40?`\n<span class="d">… ${ls.length-40} lignes de plus</span>`:''));
+  const ls=o.split('\n');print(esc(ls.slice(0,40).join('\n'))+(ls.length>40?`\n<span class="d">… ${ls.length-40} ${L('lignes de plus','more lines')}</span>`:''));
 });
 
-def('load','live : charger le site et regarder l\'autoscaler',async()=>{
-  const r=await fetch('/api/load',{method:'POST'});let d;try{d=await r.json()}catch(e){throw new Error('montée en charge disponible seulement sur le vrai cluster')}
-  if(r.status!==202){const s=d.retry_at?Math.ceil((new Date(d.retry_at)-Date.now())/1000):0;print(esc(d.message||'refusé')+(s>0?` (réessayez dans ${s} s)`:''),'y');if(!d.active)return}
-  else print('<span class="c">90 s de trafic interne vers le Service du site</span> <span class="d">(8 workers, ~64 req/s, chaque requête brûle 12 ms de CPU)</span>');
-  print('<span class="d">Suivi de l\'autoscaler, q ou Ctrl+C pour quitter.</span>');
-  const t0=Date.now();let last='';
+def('load',LV+L('charger le site et regarder l\'autoscaler','load the site and watch the autoscaler'),async()=>{
+  const r=await fetch('/api/load',{method:'POST'});let d;try{d=await r.json()}catch(e){throw new Error(L('montée en charge disponible seulement sur le vrai cluster','load test only available on the real cluster'))}
+  if(r.status!==202){const s=d.retry_at?Math.ceil((new Date(d.retry_at)-Date.now())/1000):0;print(msg(d.message)+(s>0?L(` (réessayez dans ${s} s)`,` (try again in ${s} s)`):''),'y');if(!d.active)return}
+  else print(L('<span class="c">90 s de trafic interne vers le Service du site</span> <span class="d">(8 workers, ~64 req/s, chaque requête brûle 12 ms de CPU)</span>','<span class="c">90 s of internal traffic to the site\'s Service</span> <span class="d">(8 workers, ~64 req/s, each request burns 12 ms of CPU)</span>'));
+  print(`<span class="d">${L('Suivi de l\'autoscaler, q ou Ctrl+C pour quitter.','Watching the autoscaler, q or Ctrl+C to quit.')}</span>`);
+  const t0=Date.now();let lastl='';
   while(!cancel&&Date.now()-t0<240000){
     const s=await (await fetch('/api/load')).json(),h=s.hpa;
-    if(h){const line=`${h.current} pods${h.desired!==h.current?' → '+h.desired:''} · CPU ${h.cpu_pct} % (cible ${h.target_pct} %)`;
-      if(line!==last){print(`<span class="d">+${String(Math.round((Date.now()-t0)/1000)).padStart(3)}s</span> ${'<span class="g">■</span>'.repeat(h.current)}${'<span class="y">□</span>'.repeat(Math.max(0,h.desired-h.current))} ${line}${s.active?'':' <span class="d">(charge terminée)</span>'}`);last=line}
-      if(!s.active&&h.current<=h.min&&h.desired<=h.min&&Date.now()-t0>20000){print('<span class="g">Retour à la normale : l\'autoscaler est redescendu à '+h.min+' pods.</span>');return}}
+    if(h){const line=`${h.current} pods${h.desired!==h.current?' → '+h.desired:''} · CPU ${h.cpu_pct} % (${L('cible','target')} ${h.target_pct} %)`;
+      if(line!==lastl){print(`<span class="d">+${String(Math.round((Date.now()-t0)/1000)).padStart(3)}s</span> ${'<span class="g">■</span>'.repeat(h.current)}${'<span class="y">□</span>'.repeat(Math.max(0,h.desired-h.current))} ${line}${s.active?'':` <span class="d">(${L('charge terminée','load finished')})</span>`}`);lastl=line}
+      if(!s.active&&h.current<=h.min&&h.desired<=h.min&&Date.now()-t0>20000){print(`<span class="g">${L('Retour à la normale : l\'autoscaler est redescendu à '+h.min+' pods.','Back to normal: the autoscaler is down to '+h.min+' pods.')}</span>`);return}}
     for(let i=0;i<30&&!cancel;i++)await sleep(100);
   }
 });
-def('hpa','live : état de l\'autoscaler',async()=>{
-  let s;try{s=await (await fetch('/api/load')).json()}catch(e){throw new Error('autoscaler visible seulement sur le vrai cluster')}
-  const h=s.hpa;if(!h){print('autoscaler indisponible (aperçu hors cluster)','y');return}
+def('hpa',LV+L('état de l\'autoscaler','autoscaler status'),async()=>{
+  let s;try{s=await (await fetch('/api/load')).json()}catch(e){throw new Error(L('autoscaler visible seulement sur le vrai cluster','autoscaler only visible on the real cluster'))}
+  const h=s.hpa;if(!h){print(L('autoscaler indisponible (aperçu hors cluster)','autoscaler unavailable (preview outside the cluster)'),'y');return}
   print(`<span class="b">NAME        REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS</span>`);
   print(`portfolio   Deployment/portfolio   cpu: ${h.cpu_pct}%/${h.target_pct}%`.padEnd(61)+`${String(h.min).padEnd(10)}${String(h.max).padEnd(10)}${h.current}${h.desired!==h.current?' → '+h.desired:''}`);
-  print(`<span class="d">${s.active?'charge en cours, fin dans '+Math.ceil((new Date(s.ends_at)-Date.now())/1000)+' s':'tapez load pour envoyer du trafic et le voir monter'}</span>`);
+  print(`<span class="d">${s.active?L('charge en cours, fin dans ','load running, ends in ')+Math.ceil((new Date(s.ends_at)-Date.now())/1000)+' s':L('tapez load pour envoyer du trafic et le voir monter','type load to send traffic and watch it scale up')}</span>`);
 });
-def('logs','live : tail -f des requêtes (anonymisées)',async()=>{
+def('logs',LV+L('tail -f des requêtes (anonymisées)','tail -f of the requests (anonymised)'),async()=>{
   const me=window.portfolioVisitor||'';const seen=new Set();
-  print('<span class="d">Requêtes publiques reçues par tous les pods, sans IP ni paramètres. Les vôtres sont en corail. 20 s, q pour quitter.</span>');
+  print(`<span class="d">${L('Requêtes publiques reçues par tous les pods, sans IP ni paramètres. Les vôtres sont en corail. 20 s, q pour quitter.','Public requests received by every pod, with no IP and no parameters. Yours are in coral. 20 s, q to quit.')}</span>`);
   const t0=Date.now();
   while(!cancel&&Date.now()-t0<20000){
-    const r=await fetch('/api/logs');if(!r.ok)throw new Error('flux disponible seulement sur le vrai cluster');const d=await r.json();
+    const r=await fetch('/api/logs');if(!r.ok)throw new Error(L('flux disponible seulement sur le vrai cluster','stream only available on the real cluster'));const d=await r.json();
     for(const e of d.entries){const k=e.t+e.pod+e.p+e.ms;if(seen.has(k))continue;seen.add(k);
       if(seen.size<=d.entries.length-12&&Date.now()-t0<1500)continue;
-      const mine=e.v&&e.v===me;
-      print(`<span class="${mine?'c':'d'}">${new Date(e.t).toLocaleTimeString('fr-FR')}</span> ${(e.load?'cluster':(e.cc||'??')+(e.colo?'/'+e.colo:'')).padEnd(9)} ${esc(e.m).padEnd(5)}${esc(e.p).padEnd(20)} <span class="${e.c<400?'g':e.c<500?'y':'c'}">${e.c}</span> ${String(e.ms.toFixed(1)).padStart(6)} ms  ${esc(e.pod.replace(/^portfolio-/,''))}${mine?' <span class="c">← vous</span>':''}`)}
+      const mine=e.v&&e.v===me,p=e.p==='(inconnu)'?L('(inconnu)','(unknown)'):e.p;
+      print(`<span class="${mine?'c':'d'}">${new Date(e.t).toLocaleTimeString(LOC)}</span> ${(e.load?'cluster':(e.cc||'??')+(e.colo?'/'+e.colo:'')).padEnd(9)} ${esc(e.m).padEnd(5)}${esc(p).padEnd(20)} <span class="${e.c<400?'g':e.c<500?'y':'c'}">${e.c}</span> ${String(e.ms.toFixed(1)).padStart(6)} ms  ${esc(e.pod.replace(/^portfolio-/,''))}${mine?` <span class="c">← ${L('vous','you')}</span>`:''}`)}
     for(let i=0;i<20&&!cancel;i++)await sleep(100);
   }
 });
 
-/* ---- Commandes rejouées : mon travail chez SKINsoft (systèmes non publics) ---- */
-def('history','historique des commandes',()=>hist.forEach((h,i)=>print(`${String(i+1).padStart(4)}  ${esc(h)}`)));
-def('clear','effacer l\'écran',()=>{out.innerHTML=''});
-def('sudo','',args=>print(args[0]==='rm'?'<span class="c">Bien essayé. Cette machine a des sauvegardes.</span>':'florian n\'est pas dans le fichier sudoers. Cet incident sera signalé. 😉'),true);
-def('exit','',()=>print('Il n\'y a pas de sortie, seulement des redéploiements. Tapez contact pour me parler.'),true);
+/* ---- Commandes système ---- */
+def('history',L('historique des commandes','command history'),()=>hist.forEach((h,i)=>print(`${String(i+1).padStart(4)}  ${esc(h)}`)));
+def('clear',L('effacer l\'écran','clear the screen'),()=>{out.innerHTML=''});
+def('sudo','',args=>print(args[0]==='rm'?`<span class="c">${L('Bien essayé. Cette machine a des sauvegardes.','Nice try. This machine has backups.')}</span>`:L('florian n\'est pas dans le fichier sudoers. Cet incident sera signalé. 😉','florian is not in the sudoers file. This incident will be reported. 😉')),true);
+def('exit','',()=>print(L('Il n\'y a pas de sortie, seulement des redéploiements. Tapez contact pour me parler.','There is no exit, only redeployments. Type contact to talk to me.')),true);
 def('pwd','',()=>print(cwd.replace('~','/home/florian')),true);
-def('date','',()=>print(new Date().toLocaleString('fr-FR')),true);
+def('date','',()=>print(new Date().toLocaleString(LOC)),true);
 def('echo','',a=>print(esc(a.join(' '))),true);
+// alias de l'autre langue, cachés : un lien partagé ou une habitude ne tombe pas sur « commande introuvable »
+for(const [a,b] of [['projets','projects'],['atouts','strengths']])if(!C[a])C[a]={...C[b],hidden:true};else if(!C[b])C[b]={...C[a],hidden:true};
 
 
 /* ---- Commandes live : interrogent le vrai cluster via l'API du site ---- */
 let offline=false;
 async function liveApi(path,opt){
   if(!offline){try{const r=await fetch(path,{...opt,signal:AbortSignal.timeout(4000)});if(r.headers.get('content-type')?.includes('json'))return{status:r.status,body:await r.json()}}catch(e){}offline=true}
-  const sim=window.portfolioSim;if(!sim)throw new Error('API injoignable');return path==='/api/status'?{status:200,body:sim.status()}:sim.chaos(new URLSearchParams(path.split('?')[1]).get('pod'));
+  const sim=window.portfolioSim;if(!sim)throw new Error(L('API injoignable','API unreachable'));return path==='/api/status'?{status:200,body:sim.status()}:sim.chaos(new URLSearchParams(path.split('?')[1]).get('pod'));
 }
 const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<90?Math.round(s)+'s':s<5400?Math.round(s/60)+'m':s<172800?Math.round(s/3600)+'h':Math.round(s/86400)+'d'};
-def('status','live : état du cluster, trafic et SLO',async()=>{
+def('status',LV+L('état du cluster, trafic et SLO','cluster status, traffic and SLO'),async()=>{
   print('<span class="d">GET /api/status …</span>');
   const {body:s}=await liveApi('/api/status');
   print(`<span class="b">NAME     STATUS   ROLES               CPU                         MEM</span>`);
@@ -440,21 +464,21 @@ def('status','live : état du cluster, trafic et SLO',async()=>{
   print(`<span class="b">${'POD'.padEnd(30)}${'NODE'.padEnd(9)}${'STATUS'.padEnd(13)}AGE</span>`);
   s.pods.forEach(p=>{const st=p.phase==='Running'&&!p.ready?'NotReady':p.phase;print(`${p.name.padEnd(30)}${(p.node||'-').padEnd(9)}<span class="${st==='Running'?'g':st==='Terminating'?'c':'y'}">${st.padEnd(13)}</span>${ago(p.started)}`)});
   print('');
-  print(`trafic <span class="b">${s.traffic.rps.toFixed(2)} req/s</span> · p95 <span class="b">${Math.round(s.traffic.p95_ms)} ms</span> · SLO 30j <span class="b">${(s.slo.availability*100).toFixed(3)} %</span> (budget restant ${Math.round(s.slo.budget_left*100)} %)`);
-  print(`<span class="d">servi par ${esc(s.served_by.pod)} sur ${esc(s.served_by.node)} · build ${esc((s.deploy.sha||'dev').slice(0,7))}${s.mode==='demo'?' · MODE DÉMO':''}</span>`);
+  print(L(`trafic <span class="b">${s.traffic.rps.toFixed(2)} req/s</span> · p95 <span class="b">${Math.round(s.traffic.p95_ms)} ms</span> · SLO 30j <span class="b">${(s.slo.availability*100).toFixed(3)} %</span> (budget restant ${Math.round(s.slo.budget_left*100)} %)`,`traffic <span class="b">${s.traffic.rps.toFixed(2)} req/s</span> · p95 <span class="b">${Math.round(s.traffic.p95_ms)} ms</span> · 30d SLO <span class="b">${(s.slo.availability*100).toFixed(3)}%</span> (budget left ${Math.round(s.slo.budget_left*100)}%)`));
+  print(`<span class="d">${L('servi par','served by')} ${esc(s.served_by.pod)} ${L('sur','on')} ${esc(s.served_by.node)} · build ${esc((s.deploy.sha||'dev').slice(0,7))}${s.mode==='demo'?L(' · MODE DÉMO',' · DEMO MODE'):''}</span>`);
 });
-def('chaos','live : casser le pod qui vous sert (pour de vrai)',async()=>{
+def('chaos',LV+L('casser le pod qui vous sert (pour de vrai)','break the pod serving you (for real)'),async()=>{
   const {body:cur}=await liveApi('/api/status');
   const r=await liveApi('/api/chaos?pod='+encodeURIComponent(cur.served_by.pod),{method:'POST'});
-  if(r.status!==202){const s=r.body.retry_at?Math.ceil((new Date(r.body.retry_at)-Date.now())/1000):0;print(esc(r.body.message)+(s>0?` (réessayez dans ${s} s)`:''),'y');return}
-  print(`<span class="c">pod/${esc(r.body.victim)} evicted</span> <span class="d">(c'est le pod qui vous répondait)</span>`);
+  if(r.status!==202){const s=r.body.retry_at?Math.ceil((new Date(r.body.retry_at)-Date.now())/1000):0;print(msg(r.body.message)+(s>0?L(` (réessayez dans ${s} s)`,` (try again in ${s} s)`):''),'y');return}
+  print(`<span class="c">pod/${esc(r.body.victim)} evicted</span> <span class="d">(${L('c\'est le pod qui vous répondait','the pod that was answering you')})</span>`);
   const t0=Date.now();
   for(let i=0;i<60&&!cancel;i++){
     await sleep(1000);
     const {body:s}=await liveApi('/api/status');
     const ok=s.pods.filter(p=>p.ready&&p.phase==='Running').length,all=s.pods.length;
-    print(`<span class="d">+${((Date.now()-t0)/1000).toFixed(0).padStart(2)}s</span> ${ok}/3 prêts · ${s.pods.map(p=>p.phase==='Terminating'?'<span class="c">✗</span>':p.ready?'<span class="g">●</span>':'<span class="y">○</span>').join(' ')}`);
-    if(ok>=3&&all===ok){print(`<span class="g">Rétabli en ${((Date.now()-t0)/1000).toFixed(1)} s. Le site n'a pas cessé de répondre : vous lisez ceci.</span>`);return}
+    print(`<span class="d">+${((Date.now()-t0)/1000).toFixed(0).padStart(2)}s</span> ${ok}/3 ${L('prêts','ready')} · ${s.pods.map(p=>p.phase==='Terminating'?'<span class="c">✗</span>':p.ready?'<span class="g">●</span>':'<span class="y">○</span>').join(' ')}`);
+    if(ok>=3&&all===ok){print(`<span class="g">${L(`Rétabli en ${((Date.now()-t0)/1000).toFixed(1)} s. Le site n'a pas cessé de répondre : vous lisez ceci.`,`Recovered in ${((Date.now()-t0)/1000).toFixed(1)} s. The site never stopped answering: you are reading this.`)}</span>`);return}
   }
 });
 
@@ -462,7 +486,7 @@ def('chaos','live : casser le pod qui vous sert (pour de vrai)',async()=>{
 async function run(line){
   const parts=line.trim().split(/\s+/).filter(Boolean);if(!parts.length)return;
   const [name,...args]=parts;const c=C[name.toLowerCase()];
-  if(!c){print(`${esc(name)}: commande introuvable. Tapez <span class="p">help</span>.`,'c');return}
+  if(!c){print(L(`${esc(name)}: commande introuvable. Tapez <span class="p">help</span>.`,`${esc(name)}: command not found. Type <span class="p">help</span>.`),'c');return}
   await c.fn(args);
 }
 async function submit(line,echo=true){
@@ -470,14 +494,31 @@ async function submit(line,echo=true){
   if(echo)print(`<span class="p">${esc(ps.textContent)}</span> ${esc(line)}`);
   if(line.trim()){hist.push(line.trim());hi=hist.length}
   busy=true;cancel=false;pl.style.visibility='hidden';
-  try{await run(line)}catch(e){print('erreur : '+esc(e.message),'c')}
+  try{await run(line)}catch(e){print(L('erreur : ','error: ')+esc(e.message),'c')}
   busy=false;pl.style.visibility='';inp.value='';term.scrollTop=term.scrollHeight;inp.focus({preventScroll:true});
 }
+
+/* Complétion façon bash : préfixe commun, dossier par dossier, '/' après un dossier, espace après un fichier. */
+const lcp=a=>a.reduce((p,s)=>{let i=0;while(i<p.length&&p[i]===s[i])i++;return p.slice(0,i)});
 function complete(){
   const v=inp.value,parts=v.split(' ');
-  if(parts.length===1){const m=Object.keys(C).filter(k=>!C[k].hidden&&k.startsWith(v));if(m.length===1)inp.value=m[0]+' ';else if(m.length)print(m.join('  '),'d');return}
-  const last=parts.at(-1);const pool=[...Object.keys(fichiers),'projets/',...projets.map(p=>'projets/'+p.id)];
-  const m=pool.filter(p=>p.startsWith(last));if(m.length===1){parts[parts.length-1]=m[0];inp.value=parts.join(' ')}else if(m.length)print(m.join('  '),'d');
+  const show=list=>print(list.join('  '),'d');
+  if(parts.length===1){
+    const m=Object.keys(C).filter(k=>!C[k].hidden&&k.startsWith(v)).sort();
+    if(m.length===1)inp.value=m[0]+' ';else if(m.length){const p=lcp(m);if(p.length>v.length)inp.value=p;else show(m)}
+    return;
+  }
+  const cmd=parts[0].toLowerCase(),word=parts.at(-1),cut=word.lastIndexOf('/');
+  const dirPart=cut<0?'':word.slice(0,cut+1),base=cut<0?word:word.slice(cut+1);
+  if(cut<0&&word==='~'){parts[parts.length-1]='~/';inp.value=parts.join(' ');return}
+  const dir=tree[dirPart?resolve(dirPart):cwd];if(!dir)return;
+  const dirsOnly=cmd==='cd';
+  const cands=[...dir.dirs.map(d=>d+'/'),...(dirsOnly?[]:dir.files)].filter(x=>x.startsWith(base)).sort();
+  if(!cands.length)return;
+  let pick;
+  if(cands.length===1)pick=cands[0].endsWith('/')?cands[0]:cands[0]+' ';
+  else{pick=lcp(cands);if(pick.length<=base.length){show(cands);return}}
+  parts[parts.length-1]=dirPart+pick;inp.value=parts.join(' ');
 }
 inp.addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();submit(inp.value)}
@@ -489,17 +530,17 @@ inp.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(busy&&((e.key==='c'&&e.ctrlKey)||e.key==='q')){cancel=true;print('^C','d')}});
 term.addEventListener('click',()=>{if(!getSelection().toString())inp.focus({preventScroll:true})});
 
-window.addEventListener('message',e=>{if(e.origin!==location.origin||typeof e.data?.cmd!=='string')return;const run=()=>{if(busy){cancel=true;setTimeout(run,300);return}inp.value=e.data.cmd;submit(e.data.cmd)};run()});
-const chips=['status','chaos','load','logs','top','deploy','kubectl get pods -A','probe','traceroute','virsh list','whoami','projets','git log','restic snapshots','rag pourquoi es-data-2 est lent ?','contact','help'];
+window.addEventListener('message',e=>{if(e.origin!==location.origin||typeof e.data?.cmd!=='string')return;const go=()=>{if(busy){cancel=true;setTimeout(go,300);return}inp.value=e.data.cmd;submit(e.data.cmd)};go()});
+const chips=['status','chaos','load','logs','top','deploy','kubectl get pods -A','probe','traceroute','virsh list','whoami',PD,'git log','restic snapshots',L('rag pourquoi es-data-2 est lent ?','rag why is es-data-2 slow?'),'contact','help'];
 const cb=document.getElementById('chips');
-cb.innerHTML=chips.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
+cb.innerHTML=chips.map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('');
 cb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(busy){cancel=true;return}inp.value=b.dataset.c;submit(b.dataset.c)});
 
 (async()=>{
   busy=true;pl.style.visibility='hidden';
-  await typeLines(['<span class="d">[  OK  ] Montage de /home/florian</span>','<span class="d">[  OK  ] Démarrage du réseau (eth0 up, 1 Gb/s)</span>',`<span class="d">[  OK  ] Chargement de ${projets.length} projets</span>`,'<span class="d">[  OK  ] Portfolio prêt</span>',''],reduce?0:180);
-  print('Bienvenue. Tapez <span class="p">help</span> pour commencer, ou <span class="p">whoami</span> pour faire connaissance.');
-  print('<span class="d">Les commandes <span class="g">live</span> (status, chaos, load, logs, top, kubectl, virsh, deploy, probe, ping, traceroute, curl) lisent le vrai cluster qui sert ce site. Les commandes <span class="y">rejouées</span> reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</span>');
+  await typeLines([`<span class="d">[  OK  ] ${L('Montage de /home/florian','Mounted /home/florian')}</span>`,`<span class="d">[  OK  ] ${L('Démarrage du réseau (eth0 up, 1 Gb/s)','Started network (eth0 up, 1 Gb/s)')}</span>`,`<span class="d">[  OK  ] ${L(`Chargement de ${projets.length} projets`,`Loaded ${projets.length} projects`)}</span>`,`<span class="d">[  OK  ] ${L('Portfolio prêt','Portfolio ready')}</span>`,''],reduce?0:180);
+  print(L('Bienvenue. Tapez <span class="p">help</span> pour commencer, ou <span class="p">whoami</span> pour faire connaissance.','Welcome. Type <span class="p">help</span> to get started, or <span class="p">whoami</span> to get to know me.'));
+  print(`<span class="d">${L('Les commandes <span class="g">live</span> (status, chaos, load, logs, top, kubectl, virsh, deploy, probe, ping, traceroute, curl) lisent le vrai cluster qui sert ce site. Les commandes <span class="y">rejouées</span> reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.','The <span class="g">live</span> commands (status, chaos, load, logs, top, kubectl, virsh, deploy, probe, ping, traceroute, curl) read the real cluster serving this site. The <span class="y">replayed</span> commands reconstruct my work at SKINsoft, whose systems are not public.')}</span>`);
   print('');busy=false;cancel=false;pl.style.visibility='';if(!EMBED)inp.focus({preventScroll:true});
   if(EMBED&&window.parent!==window)window.parent.postMessage('terminal-ready',location.origin);
 })();

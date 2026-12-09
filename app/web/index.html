@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Florian Jeandenans · ce site est en prod</title>
-<meta name="description" content="Portfolio de Florian Jeandenans, ingénieur systèmes et SRE. Ce site tourne sur son propre cluster Kubernetes, et l'infrastructure se voit en direct : nœuds, pods, trafic, SLO, déploiements. Vous pouvez même casser un pod.">
+<title data-en="Florian Jeandenans · this site runs in production">Florian Jeandenans · ce site est en prod</title>
+<meta name="description" data-en-content="Portfolio of Florian Jeandenans, systems engineer and SRE. This site runs on his own Kubernetes cluster, and the infrastructure is visible live: nodes, pods, traffic, SLO, deployments. You can even break a pod." content="Portfolio de Florian Jeandenans, ingénieur systèmes et SRE. Ce site tourne sur son propre cluster Kubernetes, et l'infrastructure se voit en direct : nœuds, pods, trafic, SLO, déploiements. Vous pouvez même casser un pod.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -135,141 +135,142 @@ footer code{font-family:"JetBrains Mono",monospace}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
 @media(max-width:560px){.chaos{grid-template-columns:1fr}.tile .v{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lang{display:inline-flex;border:1px solid rgba(255,255,255,.4);border-radius:6px;overflow:hidden;font:600 12px 'JetBrains Mono',monospace}.lang a{padding:3px 8px;text-decoration:none}.lang a[aria-current]{background:#fff;color:#1240e0}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <nav aria-label="Navigation"><b>florian@prod</b><a href="#live">En direct</a><a href="#logs">Logs</a><a href="#chemin">Chemin</a><a href="#grafana">Grafana</a><a href="#archi">Architecture</a><a href="#projets">Projets</a><a href="#shell">Terminal</a><a href="#contact">Contact</a></nav>
-  <h1>Ce site tourne en prod. La mienne.</h1>
-  <p class="lede">Je suis Florian Jeandenans, ingénieur systèmes et SRE. Plutôt qu'un CV, voici le cluster Kubernetes que j'ai monté chez moi : trois VM KVM créées par Terraform, configurées par Ansible, livrées par Argo CD, surveillées par VictoriaMetrics et sondées depuis l'extérieur. Tout ce qui suit est réel. Vous pouvez même le casser.</p>
-  <div class="cta"><a class="hbtn" href="#live">Casser un pod</a><a class="hbtn alt" href="#shell">Ouvrir le shell <code>$ ssh florian@prod</code></a></div>
-  <div class="served" id="served"><span class="pulse"></span><span>connexion au cluster…</span></div>
+  <nav aria-label="Navigation"><b>florian@prod</b><a href="#live" data-en="Live">En direct</a><a href="#logs">Logs</a><a href="#chemin" data-en="Path">Chemin</a><a href="#grafana">Grafana</a><a href="#archi">Architecture</a><a href="#projets" data-en="Projects">Projets</a><a href="#shell">Terminal</a><a href="#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="?lang=fr" hreflang="fr" lang="fr">FR</a><a href="?lang=en" hreflang="en" lang="en">EN</a></span></nav>
+  <h1 data-en="This site runs in production. Mine.">Ce site tourne en prod. La mienne.</h1>
+  <p class="lede" data-en="I'm Florian Jeandenans, systems engineer and SRE. Instead of a CV, here is the Kubernetes cluster I built at home: three KVM virtual machines created by Terraform, configured by Ansible, delivered by Argo CD, monitored by VictoriaMetrics and probed from the outside. Everything below is real. You can even break it.">Je suis Florian Jeandenans, ingénieur systèmes et SRE. Plutôt qu'un CV, voici le cluster Kubernetes que j'ai monté chez moi : trois VM KVM créées par Terraform, configurées par Ansible, livrées par Argo CD, surveillées par VictoriaMetrics et sondées depuis l'extérieur. Tout ce qui suit est réel. Vous pouvez même le casser.</p>
+  <div class="cta"><a class="hbtn" href="#live" data-en="Break a pod">Casser un pod</a><a class="hbtn alt" href="#shell" data-en="Open the shell <code>$ ssh florian@prod</code>">Ouvrir le shell <code>$ ssh florian@prod</code></a></div>
+  <div class="served" id="served"><span class="pulse"></span><span data-en="connecting to the cluster…">connexion au cluster…</span></div>
 </div></header>
 
 <main>
-<section class="band" id="live" aria-label="Tableau de bord en direct"><div class="wrap">
+<section class="band" id="live" aria-label="Tableau de bord en direct" data-en-aria-label="Live dashboard"><div class="wrap">
   <div class="panel">
     <div class="pbar"><span>kubectl get --watch · namespace portfolio</span><span class="mode" id="mode"></span></div>
     <div class="grid">
-      <div class="tile"><div class="k">Trafic</div><div class="v" id="rps">–</div><div class="s">requêtes / s, 30 dernières min</div><svg id="spark" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      <div class="tile"><div class="k">Latence p95</div><div class="v" id="p95">–</div><div class="s" id="err">taux d'erreur –</div></div>
-      <div class="tile"><div class="k">SLO 99,9 % · 30 jours</div><div class="v" id="avail">–</div><div class="s" id="budget">budget d'erreur –</div><div class="meter" id="budgetm"><i style="width:0"></i></div></div>
-      <div class="tile"><div class="k">Dernier déploiement</div><div class="v" id="sha">–</div><div class="s" id="built">GitHub Actions → Argo CD</div></div>
+      <div class="tile"><div class="k" data-en="Traffic">Trafic</div><div class="v" id="rps">–</div><div class="s" data-en="requests / s, last 30 min">requêtes / s, 30 dernières min</div><svg id="spark" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div class="tile"><div class="k" data-en="p95 latency">Latence p95</div><div class="v" id="p95">–</div><div class="s" id="err" data-en="error rate –">taux d'erreur –</div></div>
+      <div class="tile"><div class="k" data-en="SLO 99.9% · 30 days">SLO 99,9 % · 30 jours</div><div class="v" id="avail">–</div><div class="s" id="budget" data-en="error budget –">budget d'erreur –</div><div class="meter" id="budgetm"><i style="width:0"></i></div></div>
+      <div class="tile"><div class="k" data-en="Last deployment">Dernier déploiement</div><div class="v" id="sha">–</div><div class="s" id="built">GitHub Actions → Argo CD</div></div>
     </div>
     <div class="cols">
-      <div><p class="sub">Nœuds k3s (VM KVM)</p><div class="nodes" id="nodes"></div></div>
-      <div><p class="sub">Pods du site</p><table aria-label="Pods"><thead><tr><th>nom</th><th>nœud</th><th>état</th><th>âge</th></tr></thead><tbody id="pods"></tbody></table></div>
+      <div><p class="sub" data-en="k3s nodes (KVM virtual machines)">Nœuds k3s (VM KVM)</p><div class="nodes" id="nodes"></div></div>
+      <div><p class="sub" data-en="Site pods">Pods du site</p><table aria-label="Pods"><thead><tr><th data-en="name">nom</th><th data-en="node">nœud</th><th data-en="status">état</th><th data-en="age">âge</th></tr></thead><tbody id="pods"></tbody></table></div>
     </div>
     <div class="chaos">
-      <button type="button" id="chaosBtn">Casser un pod</button>
+      <button type="button" id="chaosBtn" data-en="Break a pod">Casser un pod</button>
       <div>
-        <p>Le bouton évince le pod qui vous a servi cette page. Kubernetes doit le recréer, et le site doit continuer à répondre pendant ce temps. Le PodDisruptionBudget m'empêche, moi comme vous, de faire tomber plus d'un pod à la fois.</p>
+        <p data-en="The button evicts the pod that served you this page. Kubernetes has to recreate it, and the site has to keep answering in the meantime. The PodDisruptionBudget stops me, and you, from taking down more than one pod at a time.">Le bouton évince le pod qui vous a servi cette page. Kubernetes doit le recréer, et le site doit continuer à répondre pendant ce temps. Le PodDisruptionBudget m'empêche, moi comme vous, de faire tomber plus d'un pod à la fois.</p>
         <div id="log" aria-live="polite"></div>
       </div>
     </div>
     <div class="load">
-      <button type="button" id="loadBtn">Charger le site</button>
+      <button type="button" id="loadBtn" data-en="Load the site">Charger le site</button>
       <div>
-        <p>Envoie 90 secondes de trafic au site depuis l'intérieur du cluster. L'autoscaler voit le CPU monter et ajoute des pods, jusqu'à 6, puis redescend à 3 une fois le calme revenu. Une session à la fois pour tout le monde.</p>
-        <div class="hpa" id="hpa"><span>autoscaler</span><span>lecture…</span></div>
+        <p data-en="Sends 90 seconds of traffic to the site from inside the cluster. The autoscaler sees the CPU climb and adds pods, up to 6, then scales back to 3 once things calm down. One session at a time for everyone.">Envoie 90 secondes de trafic au site depuis l'intérieur du cluster. L'autoscaler voit le CPU monter et ajoute des pods, jusqu'à 6, puis redescend à 3 une fois le calme revenu. Une session à la fois pour tout le monde.</p>
+        <div class="hpa" id="hpa"><span>autoscaler</span><span data-en="reading…">lecture…</span></div>
       </div>
     </div>
-    <div class="ext" id="ext" aria-live="off"><span>Vu de l'extérieur</span><span>sonde en cours de lecture…</span></div>
+    <div class="ext" id="ext" aria-live="off"><span data-en="Seen from outside">Vu de l'extérieur</span><span data-en="reading the probe…">sonde en cours de lecture…</span></div>
     <div class="errs" id="errs" hidden></div>
   </div>
 </div></section>
 
-<section class="band" id="logs" aria-label="Logs en direct" style="padding-top:0"><div class="wrap">
-  <h2>Les logs, en direct</h2>
-  <p class="lead">Les dernières requêtes reçues par le site, fusionnées depuis tous les pods. Les vôtres sont surlignées : votre navigateur porte un jeton aléatoire, valable le temps de cet onglet. Ni IP, ni navigateur, ni paramètres d'URL : seulement le pays et le datacenter Cloudflare.</p>
+<section class="band" id="logs" aria-label="Logs en direct" data-en-aria-label="Live logs" style="padding-top:0"><div class="wrap">
+  <h2 data-en="Live logs">Les logs, en direct</h2>
+  <p class="lead" data-en="The latest requests the site received, merged from every pod. Yours are highlighted: your browser carries a random token that only lives as long as this tab. No IP address, no browser details, no URL parameters: just the country and the Cloudflare datacenter.">Les dernières requêtes reçues par le site, fusionnées depuis tous les pods. Les vôtres sont surlignées : votre navigateur porte un jeton aléatoire, valable le temps de cet onglet. Ni IP, ni navigateur, ni paramètres d'URL : seulement le pays et le datacenter Cloudflare.</p>
   <div class="panel">
     <div class="pbar"><span>kubectl logs -f -l app=portfolio --all-pods</span><span class="mode" id="logmode"></span></div>
-    <div class="logs" id="logbox"><table aria-label="Requêtes récentes"><thead><tr><th>heure</th><th>origine</th><th>requête</th><th>code</th><th>durée</th><th>pod</th></tr></thead><tbody id="logrows"><tr><td colspan="6">lecture des journaux…</td></tr></tbody></table></div>
-    <div class="logfoot"><span id="logstat">–</span><label><input type="checkbox" id="hidepoll"> masquer le rafraîchissement automatique (/api/status)</label><label><input type="checkbox" id="onlyme"> seulement mes requêtes</label></div>
+    <div class="logs" id="logbox"><table aria-label="Requêtes récentes" data-en-aria-label="Recent requests"><thead><tr><th data-en="time">heure</th><th data-en="origin">origine</th><th data-en="request">requête</th><th>code</th><th data-en="duration">durée</th><th>pod</th></tr></thead><tbody id="logrows"><tr><td colspan="6" data-en="reading the logs…">lecture des journaux…</td></tr></tbody></table></div>
+    <div class="logfoot"><span id="logstat">–</span><label><input type="checkbox" id="hidepoll"> <span data-en="hide the automatic refresh (/api/status)">masquer le rafraîchissement automatique (/api/status)</span></label><label><input type="checkbox" id="onlyme"> <span data-en="only my requests">seulement mes requêtes</span></label></div>
   </div>
 </div></section>
 
-<section class="band" id="chemin" aria-label="Chemin de votre requête" style="padding-top:0"><div class="wrap">
-  <h2>Le chemin de votre requête</h2>
-  <p class="lead">De votre navigateur jusqu'à la VM qui vous a répondu, chaque étape lue à l'instant. Cliquez sur une étape pour voir ce qui s'y passe.</p>
+<section class="band" id="chemin" aria-label="Chemin de votre requête" data-en-aria-label="Path of your request" style="padding-top:0"><div class="wrap">
+  <h2 data-en="The path of your request">Le chemin de votre requête</h2>
+  <p class="lead" data-en="From your browser to the virtual machine that answered you, every step read live. Click a step to see what happens there.">De votre navigateur jusqu'à la VM qui vous a répondu, chaque étape lue à l'instant. Cliquez sur une étape pour voir ce qui s'y passe.</p>
   <div class="panel"><div class="map">
-    <svg id="mapsvg" viewBox="0 0 1000 250" role="group" aria-label="Carte du chemin réseau"></svg>
-    <div class="hopinfo" id="hopinfo" aria-live="polite">Cliquez sur une étape.</div>
+    <svg id="mapsvg" viewBox="0 0 1000 250" role="group" aria-label="Carte du chemin réseau" data-en-aria-label="Network path map"></svg>
+    <div class="hopinfo" id="hopinfo" aria-live="polite" data-en="Click a step.">Cliquez sur une étape.</div>
   </div></div>
 </div></section>
 
 <section class="band" id="grafana" aria-label="Grafana" style="padding-top:0"><div class="wrap">
-  <div class="shellhead"><div><h2>Grafana, en direct</h2><p class="lead" style="margin:0">Les panneaux du tableau de bord que j'utilise pour surveiller ce site, intégrés tels quels depuis Grafana (lecture seule, actualisés toutes les 30 s).</p></div><a class="btn" href="https://grafana.thrallweb.fr/d/portfolio" rel="noopener">Ouvrir le tableau complet</a></div>
-  <div class="panel graf" id="grafpanels" data-src="https://grafana.thrallweb.fr/d-solo/portfolio/portfolio?orgId=1&amp;theme=dark&amp;refresh=30s&amp;from=now-3h&amp;to=now&amp;panelId=">
-    <iframe title="Latence du site" data-panel="3" loading="lazy"></iframe>
-    <iframe title="Pods du site et autoscaler" data-panel="5" loading="lazy"></iframe>
-    <iframe title="Budget d'erreur restant" data-panel="2" loading="lazy"></iframe>
-    <iframe title="Trafic par code HTTP" data-panel="4" loading="lazy"></iframe>
+  <div class="shellhead"><div><h2 data-en="Grafana, live">Grafana, en direct</h2><p class="lead" style="margin:0" data-en="Panels from the dashboard I use to monitor this site, embedded as-is from Grafana (read-only, refreshed every 30 s).">Les panneaux du tableau de bord que j'utilise pour surveiller ce site, intégrés tels quels depuis Grafana (lecture seule, actualisés toutes les 30 s).</p></div><a class="btn" href="https://grafana.thrallweb.fr/d/portfolio" data-en-href="https://grafana.thrallweb.fr/d/portfolio-en" rel="noopener" data-en="Open the full dashboard">Ouvrir le tableau complet</a></div>
+  <div class="panel graf" id="grafpanels" data-src="https://grafana.thrallweb.fr/d-solo/portfolio/portfolio?orgId=1&amp;theme=dark&amp;refresh=30s&amp;from=now-3h&amp;to=now&amp;panelId=" data-en-data-src="https://grafana.thrallweb.fr/d-solo/portfolio-en/portfolio-en?orgId=1&amp;theme=dark&amp;refresh=30s&amp;from=now-3h&amp;to=now&amp;panelId=">
+    <iframe title="Latence du site" data-en-title="Site latency" data-panel="3" loading="lazy"></iframe>
+    <iframe title="Pods du site et autoscaler" data-en-title="Site pods and autoscaler" data-panel="5" loading="lazy"></iframe>
+    <iframe title="Budget d'erreur restant" data-en-title="Remaining error budget" data-panel="2" loading="lazy"></iframe>
+    <iframe title="Trafic par code HTTP" data-en-title="Traffic by HTTP code" data-panel="4" loading="lazy"></iframe>
   </div>
 </div></section>
 
-<section class="band" id="shell" aria-label="Terminal interactif"><div class="wrap">
-  <div class="shellhead"><div><h2>Ou passez par le shell</h2><p class="lead" style="margin:0">Le même portfolio, comme un serveur qu'on découvre en SSH. Les commandes <b>live</b> (<code>top</code>, <code>kubectl</code>, <code>deploy</code>, <code>probe</code>, <code>chaos</code>…) lisent ce cluster. Les commandes <b>rejouées</b> reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</p></div><a class="btn" href="terminal.html">Plein écran</a></div>
-  <iframe id="shellframe" src="terminal.html#embed" title="Terminal interactif du portfolio" loading="lazy" class="shellframe"></iframe>
+<section class="band" id="shell" aria-label="Terminal interactif" data-en-aria-label="Interactive terminal"><div class="wrap">
+  <div class="shellhead"><div><h2 data-en="Or use the shell">Ou passez par le shell</h2><p class="lead" style="margin:0" data-en="The same portfolio, as a server you discover over SSH. The <b>live</b> commands (<code>top</code>, <code>kubectl</code>, <code>deploy</code>, <code>probe</code>, <code>chaos</code>…) read this cluster. The <b>replayed</b> commands reconstruct my work at SKINsoft, whose systems are not public.">Le même portfolio, comme un serveur qu'on découvre en SSH. Les commandes <b>live</b> (<code>top</code>, <code>kubectl</code>, <code>deploy</code>, <code>probe</code>, <code>chaos</code>…) lisent ce cluster. Les commandes <b>rejouées</b> reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</p></div><a class="btn" href="terminal.html" data-en="Full screen">Plein écran</a></div>
+  <iframe id="shellframe" src="terminal.html#embed" title="Terminal interactif du portfolio" data-en-title="Interactive portfolio terminal" loading="lazy" class="shellframe"></iframe>
 </div></section>
 
 <section class="band" id="archi"><div class="wrap">
-  <h2>Comment c'est construit</h2>
-  <p class="lead">La même démarche que pour l'hébergement critique que j'exploite au travail, à l'échelle d'un serveur perso. Le code est public : chaque brique ci-dessous est un dossier du <a href="https://github.com/flo2517/portfolio" rel="noopener">dépôt</a>.</p>
+  <h2 data-en="How it's built">Comment c'est construit</h2>
+  <p class="lead" data-en="The same approach as the critical hosting I run at work, scaled down to a personal server. The code is public: each block below is a folder in the <a href='https://github.com/flo2517/portfolio' rel='noopener'>repository</a>.">La même démarche que pour l'hébergement critique que j'exploite au travail, à l'échelle d'un serveur perso. Le code est public : chaque brique ci-dessous est un dossier du <a href="https://github.com/flo2517/portfolio" rel="noopener">dépôt</a>.</p>
   <div class="arch">
-    <div><h3>Infrastructure as Code</h3><p>Terraform (provider libvirt) crée trois VM Debian 13 sur mon hyperviseur KVM, disques qcow2 sur un RAID1 de SSD. Cloud-init les prépare.</p><div class="tags"><span>Terraform</span><span>KVM</span><span>cloud-init</span></div></div>
-    <div><h3>Cluster</h3><p>Ansible installe k3s en haute dispo : trois nœuds control-plane avec etcd embarqué. Un nœud peut tomber sans que le cluster perde le quorum.</p><div class="tags"><span>Ansible</span><span>k3s</span><span>etcd</span></div></div>
-    <div><h3>GitOps</h3><p>Un push teste et construit l'image dans GitHub Actions, met à jour le tag dans Git, et Argo CD synchronise le cluster. Aucun kubectl apply à la main, aucun secret dans Git.</p><div class="tags"><span>GitHub Actions</span><span>Argo CD</span><span>Kustomize</span></div></div>
-    <div><h3>Exposition</h3><p>Aucun port ouvert chez moi : un Cloudflare Tunnel sort du cluster vers Cloudflare, qui sert le trafic en HTTPS. Les points d'entrée internes sont protégés par Cloudflare Access.</p><div class="tags"><span>Cloudflare Tunnel</span><span>Access</span></div></div>
-    <div><h3>Observabilité</h3><p>VictoriaMetrics collecte les métriques des nœuds, des pods et du site. Ce tableau de bord et le terminal interrogent la même base que mes alertes.</p><div class="tags"><span>VictoriaMetrics</span><span>Grafana</span><span>vmalert</span></div></div>
-    <div><h3>Vue de l'extérieur</h3><p>Un VPS OpenStack chez OVHcloud, créé lui aussi par Terraform, sonde le site toutes les 30 s depuis Gravelines. C'est lui qui fait foi pour le SLO : si ma box tombe, il le voit.</p><div class="tags"><span>OpenStack</span><span>blackbox</span><span>SLO</span></div></div>
+    <div><h3>Infrastructure as Code</h3><p data-en="Terraform (libvirt provider) creates three Debian 13 virtual machines on my KVM hypervisor, with qcow2 disks on an SSD RAID1. Cloud-init prepares them.">Terraform (provider libvirt) crée trois VM Debian 13 sur mon hyperviseur KVM, disques qcow2 sur un RAID1 de SSD. Cloud-init les prépare.</p><div class="tags"><span>Terraform</span><span>KVM</span><span>cloud-init</span></div></div>
+    <div><h3>Cluster</h3><p data-en="Ansible installs k3s in high availability: three control-plane nodes with embedded etcd. One node can fail without the cluster losing quorum.">Ansible installe k3s en haute dispo : trois nœuds control-plane avec etcd embarqué. Un nœud peut tomber sans que le cluster perde le quorum.</p><div class="tags"><span>Ansible</span><span>k3s</span><span>etcd</span></div></div>
+    <div><h3>GitOps</h3><p data-en="A push tests and builds the image in GitHub Actions, updates the tag in Git, and Argo CD syncs the cluster. No manual kubectl apply, no secrets in Git.">Un push teste et construit l'image dans GitHub Actions, met à jour le tag dans Git, et Argo CD synchronise le cluster. Aucun kubectl apply à la main, aucun secret dans Git.</p><div class="tags"><span>GitHub Actions</span><span>Argo CD</span><span>Kustomize</span></div></div>
+    <div><h3 data-en="Exposure">Exposition</h3><p data-en="No port open at home: a Cloudflare Tunnel goes out from the cluster to Cloudflare, which serves the traffic over HTTPS. Internal endpoints are protected by Cloudflare Access.">Aucun port ouvert chez moi : un Cloudflare Tunnel sort du cluster vers Cloudflare, qui sert le trafic en HTTPS. Les points d'entrée internes sont protégés par Cloudflare Access.</p><div class="tags"><span>Cloudflare Tunnel</span><span>Access</span></div></div>
+    <div><h3 data-en="Observability">Observabilité</h3><p data-en="VictoriaMetrics collects metrics from the nodes, the pods and the site. This dashboard and the terminal query the same database as my alerts.">VictoriaMetrics collecte les métriques des nœuds, des pods et du site. Ce tableau de bord et le terminal interrogent la même base que mes alertes.</p><div class="tags"><span>VictoriaMetrics</span><span>Grafana</span><span>vmalert</span></div></div>
+    <div><h3 data-en="Seen from outside">Vue de l'extérieur</h3><p data-en="An OpenStack VPS at OVHcloud, also created by Terraform, probes the site every 30 s from Gravelines. It is the source of truth for the SLO: if my home connection goes down, it sees it.">Un VPS OpenStack chez OVHcloud, créé lui aussi par Terraform, sonde le site toutes les 30 s depuis Gravelines. C'est lui qui fait foi pour le SLO : si ma box tombe, il le voit.</p><div class="tags"><span>OpenStack</span><span>blackbox</span><span>SLO</span></div></div>
   </div>
 </div></section>
 
 <section class="band" id="projets" style="padding-top:0"><div class="wrap">
-  <h2>Ce que je fais en production</h2>
-  <p class="lead">Depuis 2022 chez SKINsoft, j'exploite 90 serveurs physiques et 310 VM pour des hébergements critiques. Les sujets dont je suis le plus fier, chacun avec sa commande à essayer dans le terminal :</p>
+  <h2 data-en="What I do in production">Ce que je fais en production</h2>
+  <p class="lead" data-en="Since 2022 at SKINsoft, I have been running 90 physical servers and 310 virtual machines for critical hosting. The work I'm proudest of, each with a command to try in the terminal:">Depuis 2022 chez SKINsoft, j'exploite 90 serveurs physiques et 310 VM pour des hébergements critiques. Les sujets dont je suis le plus fier, chacun avec sa commande à essayer dans le terminal :</p>
   <div class="cards">
-    <article class="card"><div class="num">01</div><h3>Elasticsearch en production</h3><p>Deux clusters à exploiter au quotidien, du plus simple au plus imposant.</p>
-      <ul><li>Le gros : 18 nœuds (3 master, 3 clients, 12 data), 659 millions de documents, 1,25 To sur disque</li><li>Le second : 3 nœuds, 187 millions de documents, 400 Go</li><li>Utilisateurs et rôles, réplicas, snapshots et restauration testée</li><li>Montées de version nœud par nœud, sans interruption</li></ul>
-      <div class="tags"><span>Elasticsearch</span><span>KVM</span><span>Ansible</span></div><div class="try"><button type="button" data-cmd="curl es:9200/_cluster/health">$ curl es:9200/_cluster/health</button><small>rejoué</small></div></article>
-    <article class="card"><div class="num">02</div><h3>De Nagios à VictoriaMetrics</h3><p>La supervision de tout le parc, et sa modernisation.</p>
-      <ul><li>90 serveurs physiques et 310 VM supervisés</li><li>Checks, alertes et escalades Naemon</li><li>Passage aux métriques : VictoriaMetrics et Grafana, la même stack que le tableau de bord ci-dessus</li></ul>
+    <article class="card"><div class="num">01</div><h3 data-en="Elasticsearch in production">Elasticsearch en production</h3><p data-en="Two clusters to run day to day, from the simplest to the largest.">Deux clusters à exploiter au quotidien, du plus simple au plus imposant.</p>
+      <ul><li data-en="The big one: 18 nodes (3 master, 3 client, 12 data), 659 million documents, 1.25 TB on disk">Le gros : 18 nœuds (3 master, 3 clients, 12 data), 659 millions de documents, 1,25 To sur disque</li><li data-en="The second one: 3 nodes, 187 million documents, 400 GB">Le second : 3 nœuds, 187 millions de documents, 400 Go</li><li data-en="Users and roles, replicas, snapshots and tested restores">Utilisateurs et rôles, réplicas, snapshots et restauration testée</li><li data-en="Rolling upgrades node by node, with no downtime">Montées de version nœud par nœud, sans interruption</li></ul>
+      <div class="tags"><span>Elasticsearch</span><span>KVM</span><span>Ansible</span></div><div class="try"><button type="button" data-cmd="curl es:9200/_cluster/health">$ curl es:9200/_cluster/health</button><small data-en="replayed">rejoué</small></div></article>
+    <article class="card"><div class="num">02</div><h3 data-en="From Nagios to VictoriaMetrics">De Nagios à VictoriaMetrics</h3><p data-en="Monitoring the whole fleet, and modernising it.">La supervision de tout le parc, et sa modernisation.</p>
+      <ul><li data-en="90 physical servers and 310 virtual machines monitored">90 serveurs physiques et 310 VM supervisés</li><li data-en="Naemon checks, alerts and escalations">Checks, alertes et escalades Naemon</li><li data-en="Move to metrics: VictoriaMetrics and Grafana, the same stack as the dashboard above">Passage aux métriques : VictoriaMetrics et Grafana, la même stack que le tableau de bord ci-dessus</li></ul>
       <div class="tags"><span>Naemon</span><span>VictoriaMetrics</span><span>Grafana</span></div><div class="try"><button type="button" data-cmd="top">$ top</button><small>live</small></div></article>
-    <article class="card"><div class="num">03</div><h3>Stockage objet : MinIO, bientôt RustFS</h3><p>Le stockage S3 de la plateforme.</p>
-      <ul><li>4 nœuds, près de 200 TiB au total</li><li>Erasure coding : tolère la perte de disques et d'un nœud</li><li>Cycle de vie et rétention des objets</li><li>Migration vers RustFS en préparation</li></ul>
-      <div class="tags"><span>MinIO</span><span>RustFS</span><span>S3</span></div><div class="try"><button type="button" data-cmd="mc admin info">$ mc admin info</button><small>rejoué</small></div></article>
-    <article class="card"><div class="num">04</div><h3>MooseFS</h3><p>Le stockage distribué historique, toujours en service.</p>
-      <ul><li>300 à 400 TiB au total</li><li>Porte les sauvegardes et une partie des données de production</li><li>Réplication des chunks entre serveurs de stockage</li></ul>
-      <div class="tags"><span>MooseFS</span><span>stockage distribué</span></div><div class="try"><button type="button" data-cmd="mfscli -SHD">$ mfscli -SHD</button><small>rejoué</small></div></article>
-    <article class="card"><div class="num">05</div><h3>Sauvegardes avec restic</h3><p>Des sauvegardes chiffrées, dédupliquées, et surtout restaurables.</p>
-      <ul><li>Sauvegardes chiffrées et dédupliquées vers MooseFS</li><li>Rétention et purge automatisées</li><li>Tests de restauration automatiques : une sauvegarde non testée n'existe pas</li></ul>
-      <div class="tags"><span>restic</span><span>MooseFS</span><span>Ansible</span></div><div class="try"><button type="button" data-cmd="restic snapshots">$ restic snapshots</button><small>rejoué</small></div></article>
-    <article class="card"><div class="num">06</div><h3>Le Manager</h3><p>L'outil interne qui décrit tout le parc, développé à deux.</p>
-      <ul><li>Source de vérité : serveurs, VM, IP, domaines, clusters, accès</li><li>Génère l'inventaire Ansible et lance les playbooks, sortie en direct dans le navigateur</li><li>Synchronisation avec l'API OVH et tableau de bord des coûts</li><li>Assistant intégré qui répond en s'appuyant sur la documentation interne</li><li>Back Symfony (API JWT), front Vue.js et TypeScript</li></ul>
+    <article class="card"><div class="num">03</div><h3 data-en="Object storage: MinIO, soon RustFS">Stockage objet : MinIO, bientôt RustFS</h3><p data-en="The platform's S3 storage.">Le stockage S3 de la plateforme.</p>
+      <ul><li data-en="4 nodes, close to 200 TiB in total">4 nœuds, près de 200 TiB au total</li><li data-en="Erasure coding: survives losing disks and a whole node">Erasure coding : tolère la perte de disques et d'un nœud</li><li data-en="Object lifecycle and retention">Cycle de vie et rétention des objets</li><li data-en="Migration to RustFS in preparation">Migration vers RustFS en préparation</li></ul>
+      <div class="tags"><span>MinIO</span><span>RustFS</span><span>S3</span></div><div class="try"><button type="button" data-cmd="mc admin info">$ mc admin info</button><small data-en="replayed">rejoué</small></div></article>
+    <article class="card"><div class="num">04</div><h3>MooseFS</h3><p data-en="The historical distributed storage, still in service.">Le stockage distribué historique, toujours en service.</p>
+      <ul><li data-en="300 to 400 TiB in total">300 à 400 TiB au total</li><li data-en="Holds the backups and part of the production data">Porte les sauvegardes et une partie des données de production</li><li data-en="Chunk replication across storage servers">Réplication des chunks entre serveurs de stockage</li></ul>
+      <div class="tags"><span>MooseFS</span><span data-en="distributed storage">stockage distribué</span></div><div class="try"><button type="button" data-cmd="mfscli -SHD">$ mfscli -SHD</button><small data-en="replayed">rejoué</small></div></article>
+    <article class="card"><div class="num">05</div><h3 data-en="Backups with restic">Sauvegardes avec restic</h3><p data-en="Encrypted, deduplicated backups that can actually be restored.">Des sauvegardes chiffrées, dédupliquées, et surtout restaurables.</p>
+      <ul><li data-en="Encrypted, deduplicated backups to MooseFS">Sauvegardes chiffrées et dédupliquées vers MooseFS</li><li data-en="Automated retention and pruning">Rétention et purge automatisées</li><li data-en="Automatic restore tests: an untested backup doesn't exist">Tests de restauration automatiques : une sauvegarde non testée n'existe pas</li></ul>
+      <div class="tags"><span>restic</span><span>MooseFS</span><span>Ansible</span></div><div class="try"><button type="button" data-cmd="restic snapshots">$ restic snapshots</button><small data-en="replayed">rejoué</small></div></article>
+    <article class="card"><div class="num">06</div><h3 data-en="The Manager">Le Manager</h3><p data-en="The in-house tool that describes the whole fleet, built by a team of two.">L'outil interne qui décrit tout le parc, développé à deux.</p>
+      <ul><li data-en="Source of truth: servers, virtual machines, IPs, domains, clusters, access">Source de vérité : serveurs, VM, IP, domaines, clusters, accès</li><li data-en="Generates the Ansible inventory and runs playbooks, with live output in the browser">Génère l'inventaire Ansible et lance les playbooks, sortie en direct dans le navigateur</li><li data-en="Sync with the OVH API and a cost dashboard">Synchronisation avec l'API OVH et tableau de bord des coûts</li><li data-en="Built-in assistant that answers from the internal documentation">Assistant intégré qui répond en s'appuyant sur la documentation interne</li><li data-en="Symfony back end (JWT API), Vue.js and TypeScript front end">Back Symfony (API JWT), front Vue.js et TypeScript</li></ul>
       <div class="tags"><span>Symfony</span><span>Vue.js</span><span>TypeScript</span><span>Ansible</span></div></article>
-    <article class="card"><div class="num">07</div><h3>IA et RAG</h3><p>Un serveur d'inférence interne, et une recherche qui comprend notre documentation.</p>
-      <ul><li>Serveur 2× NVIDIA L40S, modèles servis en local avec vLLM</li><li>wiki-rag : recherche hybride (vecteurs bge-m3 + BM25) sur tout le wiki interne, index Qdrant resynchronisé toutes les 15 min</li><li>Branché sur l'assistant du Manager, sur OpenWebUI et en MCP pour les outils de dev</li></ul>
-      <div class="tags"><span>vLLM</span><span>RAG</span><span>Qdrant</span><span>GPU</span></div><div class="try"><button type="button" data-cmd="rag pourquoi es-data-2 est lent ?">$ rag pourquoi es-data-2 est lent ?</button><small>rejoué</small></div></article>
-    <article class="card"><div class="num">08</div><h3>Load balancers haute dispo</h3><p>Le point d'entrée des hébergements, sans point unique de panne.</p>
-      <ul><li>Deux paires actif / passif, en Europe et au Canada, VIP portée par keepalived (VRRP)</li><li>nginx en frontal, certificats Let's Encrypt synchronisés entre les nœuds</li><li>CI avant chaque déploiement : nginx -t, test keepalived, cohérence master / backup</li><li>Config générée depuis le Manager par Ansible, rechargée sans perte de la VIP</li></ul>
+    <article class="card"><div class="num">07</div><h3 data-en="AI and RAG">IA et RAG</h3><p data-en="An in-house inference server, and a search engine that understands our documentation.">Un serveur d'inférence interne, et une recherche qui comprend notre documentation.</p>
+      <ul><li data-en="Server with 2× NVIDIA L40S, models served locally with vLLM">Serveur 2× NVIDIA L40S, modèles servis en local avec vLLM</li><li data-en="wiki-rag: hybrid search (bge-m3 vectors + BM25) over the whole internal wiki, Qdrant index resynced every 15 min">wiki-rag : recherche hybride (vecteurs bge-m3 + BM25) sur tout le wiki interne, index Qdrant resynchronisé toutes les 15 min</li><li data-en="Plugged into the Manager's assistant, into OpenWebUI, and over MCP for dev tools">Branché sur l'assistant du Manager, sur OpenWebUI et en MCP pour les outils de dev</li></ul>
+      <div class="tags"><span>vLLM</span><span>RAG</span><span>Qdrant</span><span>GPU</span></div><div class="try"><button type="button" data-cmd="rag pourquoi es-data-2 est lent ?" data-en-data-cmd="rag why is es-data-2 slow?" data-en="$ rag why is es-data-2 slow?">$ rag pourquoi es-data-2 est lent ?</button><small data-en="replayed">rejoué</small></div></article>
+    <article class="card"><div class="num">08</div><h3 data-en="Highly available load balancers">Load balancers haute dispo</h3><p data-en="The entry point of the hosting, with no single point of failure.">Le point d'entrée des hébergements, sans point unique de panne.</p>
+      <ul><li data-en="Two active / passive pairs, in Europe and Canada, with the VIP held by keepalived (VRRP)">Deux paires actif / passif, en Europe et au Canada, VIP portée par keepalived (VRRP)</li><li data-en="nginx in front, Let's Encrypt certificates synced between the nodes">nginx en frontal, certificats Let's Encrypt synchronisés entre les nœuds</li><li data-en="CI before every deployment: nginx -t, keepalived test, master / backup consistency">CI avant chaque déploiement : nginx -t, test keepalived, cohérence master / backup</li><li data-en="Config generated from the Manager by Ansible, reloaded without losing the VIP">Config générée depuis le Manager par Ansible, rechargée sans perte de la VIP</li></ul>
       <div class="tags"><span>keepalived</span><span>VRRP</span><span>nginx</span><span>GitLab CI</span></div></article>
-    <article class="card"><div class="num">09</div><h3>Réseau privé et site à site</h3><p>Relier les sites sans rien exposer.</p>
-      <ul><li>pfSense en haute dispo (CARP), VLAN par usage, PKI interne, proxy Squid, VPN d'accès</li><li>Liaison site à site entre le réseau interne et le vRack OVH, le réseau privé des serveurs dédiés</li><li>Chaque VM reçoit son IP et son VLAN vRack automatiquement à sa création (Ansible + API OVH)</li></ul>
+    <article class="card"><div class="num">09</div><h3 data-en="Private network and site-to-site">Réseau privé et site à site</h3><p data-en="Linking sites without exposing anything.">Relier les sites sans rien exposer.</p>
+      <ul><li data-en="Highly available pfSense (CARP), one VLAN per use, internal PKI, Squid proxy, access VPN">pfSense en haute dispo (CARP), VLAN par usage, PKI interne, proxy Squid, VPN d'accès</li><li data-en="Site-to-site link between the internal network and the OVH vRack, the private network of the dedicated servers">Liaison site à site entre le réseau interne et le vRack OVH, le réseau privé des serveurs dédiés</li><li data-en="Each virtual machine gets its IP and vRack VLAN automatically when it is created (Ansible + OVH API)">Chaque VM reçoit son IP et son VLAN vRack automatiquement à sa création (Ansible + API OVH)</li></ul>
       <div class="tags"><span>pfSense</span><span>vRack OVH</span><span>VLAN</span><span>VPN</span></div></article>
   </div>
   <div class="more">
-    <div><b>Parc de virtualisation</b><span>90 serveurs et 310 VM KVM / libvirt sur Debian, déployés avec Ansible. Même outillage que ce site : <code>virsh list</code>.</span></div>
-    <div><b>Mini-datacenter</b><span>Conçu de A à Z : baie, onduleur, serveurs, réseau.</span></div>
-    <div><b>Kubernetes pour la CI</b><span>Cluster piloté par Argo CD qui exécute les tests e2e.</span></div>
-    <div><b>ISO 27001</b><span>Preuves de patch (Wazuh, Ansible), DLP, gestion des changements.</span></div>
+    <div><b data-en="Virtualisation fleet">Parc de virtualisation</b><span data-en="90 servers and 310 KVM / libvirt virtual machines on Debian, deployed with Ansible. Same tooling as this site: <code>virsh list</code>.">90 serveurs et 310 VM KVM / libvirt sur Debian, déployés avec Ansible. Même outillage que ce site : <code>virsh list</code>.</span></div>
+    <div><b data-en="Mini datacenter">Mini-datacenter</b><span data-en="Designed from scratch: rack, UPS, servers, network.">Conçu de A à Z : baie, onduleur, serveurs, réseau.</span></div>
+    <div><b data-en="Kubernetes for CI">Kubernetes pour la CI</b><span data-en="A cluster driven by Argo CD that runs the end-to-end tests.">Cluster piloté par Argo CD qui exécute les tests e2e.</span></div>
+    <div><b>ISO 27001</b><span data-en="Patch evidence (Wazuh, Ansible), DLP, change management.">Preuves de patch (Wazuh, Ansible), DLP, gestion des changements.</span></div>
   </div>
 </div></section>
 
 
 <section class="band" id="contact" style="padding-top:0"><div class="wrap">
-  <h2>Me contacter</h2>
-  <p class="lead">Je cherche un poste d'ingénieur systèmes ou de SRE, secteur Genève et Haute-Savoie.</p>
+  <h2 data-en="Get in touch">Me contacter</h2>
+  <p class="lead" data-en="I'm looking for a systems engineer or SRE role, in the Geneva and Haute-Savoie area.">Je cherche un poste d'ingénieur systèmes ou de SRE, secteur Genève et Haute-Savoie.</p>
   <div class="contact">
     <a href="mailto:florianjeandenans@thrallweb.fr">florianjeandenans@thrallweb.fr</a>
     <a href="https://www.linkedin.com/in/florian-jeandenans" rel="noopener">LinkedIn</a>
@@ -277,15 +278,17 @@ footer code{font-family:"JetBrains Mono",monospace}
   </div>
 </div></section>
 </main>
-<footer><div class="wrap">Servi par <code id="foot">…</code>. Pas de cookie, pas de traceur : les seules métriques sont celles du tableau de bord.</div></footer>
+<footer><div class="wrap" data-en="Served by <code id='foot'>…</code>. No cookies, no trackers: the only metrics are the ones on the dashboard.">Servi par <code id="foot">…</code>. Pas de cookie, pas de traceur : les seules métriques sont celles du tableau de bord.</div></footer>
 
 <script src="sim.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fr=(n,d=1)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const age=t=>{const s=Math.max(0,(Date.now()-new Date(t))/1000);return s<90?Math.round(s)+'s':s<5400?Math.round(s/60)+'m':s<172800?Math.round(s/3600)+'h':Math.round(s/86400)+'j'};
+const L=window.L,LOC=window.LOC,PC=L(' %','%');
+const fr=(n,d=1)=>Number(n).toLocaleString(LOC,{minimumFractionDigits:d,maximumFractionDigits:d});
+const age=t=>{const s=Math.max(0,(Date.now()-new Date(t))/1000);return s<90?Math.round(s)+'s':s<5400?Math.round(s/60)+'m':s<172800?Math.round(s/3600)+'h':Math.round(s/86400)+L('j','d')};
+const msg=m=>esc(window.tmsg(m||L('refusé','refused')));
 
 let simulated=false;
 async function api(path,opt={}){
@@ -293,7 +296,7 @@ async function api(path,opt={}){
     try{
       const r=await fetch(path,{...opt,signal:AbortSignal.timeout(4000)});
       if(r.headers.get('content-type')?.includes('json'))return{status:r.status,body:await r.json()};
-      throw new Error('pas de JSON');
+      throw new Error('no JSON');
     }catch(e){simulated=true}
   }
   const sim=window.portfolioSim;return path==='/api/status'?{status:200,body:sim.status()}:sim.chaos(new URLSearchParams(path.split('?')[1]).get('pod'));
@@ -301,7 +304,7 @@ async function api(path,opt={}){
 
 /* ---- Rendu ---- */
 let prev=null,incident=null;
-const log=(html,cls='')=>{const d=document.createElement('div');d.innerHTML=`<span class="t">${new Date().toLocaleTimeString('fr-FR')}</span> <span class="${cls}">${html}</span>`;$('log').appendChild(d);$('log').scrollTop=1e6};
+const log=(html,cls='')=>{const d=document.createElement('div');d.innerHTML=`<span class="t">${new Date().toLocaleTimeString(LOC)}</span> <span class="${cls}">${html}</span>`;$('log').appendChild(d);$('log').scrollTop=1e6};
 const podState=p=>p.phase==='Running'&&!p.ready?'NotReady':p.phase;
 
 function spark(vals){
@@ -312,31 +315,31 @@ function spark(vals){
 }
 
 function render(s){
-  $('mode').innerHTML=s.mode==='live'?'<span class="badge b-live">live</span>':'<span class="badge b-demo">aperçu simulé</span>';
-  $('served').innerHTML=`<span class="pulse"></span><span>${s.mode==='live'?`cette page vous a été servie par ${esc(s.served_by.pod)} sur ${esc(s.served_by.node)}`:'aperçu simulé : en prod, ici s\'affiche le pod qui vous a servi'}</span>`;
+  $('mode').innerHTML=s.mode==='live'?'<span class="badge b-live">live</span>':`<span class="badge b-demo">${L('aperçu simulé','simulated preview')}</span>`;
+  $('served').innerHTML=`<span class="pulse"></span><span>${s.mode==='live'?L(`cette page vous a été servie par ${esc(s.served_by.pod)} sur ${esc(s.served_by.node)}`,`this page was served to you by ${esc(s.served_by.pod)} on ${esc(s.served_by.node)}`):L('aperçu simulé : en prod, ici s\'affiche le pod qui vous a servi','simulated preview: in production, the pod that served you shows up here')}</span>`;
   $('foot').textContent=`${s.served_by.pod} @ ${s.served_by.node}`;
   const t=s.traffic;
   $('rps').textContent=fr(t.rps,2);
   $('spark').innerHTML=spark(t.spark);
   $('p95').textContent=t.p95_ms?fr(t.p95_ms,0)+' ms':'–';
-  $('err').textContent=`taux d'erreur ${fr(t.error_rate*100,2)} % (5 min)`;
-  $('avail').textContent=fr(s.slo.availability*100,3)+' %';
-  $('budget').textContent=`budget d'erreur restant : ${fr(s.slo.budget_left*100,0)} %`;
+  $('err').textContent=L(`taux d'erreur ${fr(t.error_rate*100,2)} % (5 min)`,`error rate ${fr(t.error_rate*100,2)}% (5 min)`);
+  $('avail').textContent=fr(s.slo.availability*100,3)+PC;
+  $('budget').textContent=L(`budget d'erreur restant : ${fr(s.slo.budget_left*100,0)} %`,`error budget left: ${fr(s.slo.budget_left*100,0)}%`);
   const bm=$('budgetm');bm.className='meter'+(s.slo.budget_left<.25?' bad':s.slo.budget_left<.5?' warn':'');bm.firstChild.style.width=(s.slo.budget_left*100)+'%';
   $('sha').textContent=(s.deploy.sha||'dev').slice(0,7);
-  $('built').textContent=s.deploy.built_at?`construit il y a ${age(s.deploy.built_at)}, livré par Argo CD`:'GitHub Actions → Argo CD';
+  $('built').textContent=s.deploy.built_at?L(`construit il y a ${age(s.deploy.built_at)}, livré par Argo CD`,`built ${age(s.deploy.built_at)} ago, delivered by Argo CD`):'GitHub Actions → Argo CD';
 
   $('nodes').innerHTML=s.nodes.map(n=>{
     const ps=s.pods.filter(p=>p.node===n.name);
     return `<div class="node"><b>${esc(n.name)}</b> <span class="${n.ready?'st-Running':'st-Terminating'}">${n.ready?'Ready':'NotReady'}</span>
-      <div class="row"><span>cpu</span><span>${fr(n.cpu*100,0)} %</span></div><div class="meter"><i style="width:${n.cpu*100}%"></i></div>
-      <div class="row"><span>mém</span><span>${fr(n.mem*100,0)} %</span></div><div class="meter"><i style="width:${n.mem*100}%"></i></div>
-      <div class="dots" title="pods du site sur ce nœud">${ps.map(p=>`<i class="${p.phase==='Terminating'?'term':p.ready?'':'pending'}"></i>`).join('')}</div></div>`}).join('');
+      <div class="row"><span>cpu</span><span>${fr(n.cpu*100,0)}${PC}</span></div><div class="meter"><i style="width:${n.cpu*100}%"></i></div>
+      <div class="row"><span>${L('mém','mem')}</span><span>${fr(n.mem*100,0)}${PC}</span></div><div class="meter"><i style="width:${n.mem*100}%"></i></div>
+      <div class="dots" title="${L('pods du site sur ce nœud','site pods on this node')}">${ps.map(p=>`<i class="${p.phase==='Terminating'?'term':p.ready?'':'pending'}"></i>`).join('')}</div></div>`}).join('');
 
   const known=new Set((prev?.pods||[]).map(p=>p.name));
   $('pods').innerHTML=s.pods.map(p=>{const st=podState(p);return `<tr class="${prev&&!known.has(p.name)?'new':''}"><td title="${esc(p.name)}">${esc(p.name)}</td><td>${esc(p.node||'–')}</td><td class="st-${st}">${st}</td><td>${age(p.started)}</td></tr>`}).join('');
 
-  if(s.errors?.length){$('errs').hidden=false;$('errs').textContent='Données partielles : '+s.errors.length+' source(s) injoignable(s). Le site, lui, répond.'}else $('errs').hidden=true;
+  if(s.errors?.length){$('errs').hidden=false;$('errs').textContent=L('Données partielles : '+s.errors.length+' source(s) injoignable(s). Le site, lui, répond.','Partial data: '+s.errors.length+' source(s) unreachable. The site itself is still answering.')}else $('errs').hidden=true;
   diff(s);prev=s;
 }
 
@@ -346,15 +349,15 @@ function diff(s){
   const before=new Map(prev.pods.map(p=>[p.name,p])),sec=()=>fr((Date.now()-incident.t0)/1000,1)+' s';
   for(const p of s.pods){
     const o=before.get(p.name);
-    if(!o)log(`+ ${esc(p.name)} planifié sur ${esc(p.node||'?')} (${sec()})`,'w');
-    else if(!o.ready&&p.ready)log(`✓ ${esc(p.name)} prêt, reçoit du trafic (${sec()})`,'ok');
-    else if(o.phase!=='Terminating'&&p.phase==='Terminating')log(`✗ ${esc(p.name)} en arrêt`,'bad');
+    if(!o)log(L(`+ ${esc(p.name)} planifié sur ${esc(p.node||'?')} (${sec()})`,`+ ${esc(p.name)} scheduled on ${esc(p.node||'?')} (${sec()})`),'w');
+    else if(!o.ready&&p.ready)log(L(`✓ ${esc(p.name)} prêt, reçoit du trafic (${sec()})`,`✓ ${esc(p.name)} ready, receiving traffic (${sec()})`),'ok');
+    else if(o.phase!=='Terminating'&&p.phase==='Terminating')log(L(`✗ ${esc(p.name)} en arrêt`,`✗ ${esc(p.name)} terminating`),'bad');
   }
-  for(const o of prev.pods)if(!s.pods.some(p=>p.name===o.name))log(`- ${esc(o.name)} supprimé (${sec()})`,'d');
+  for(const o of prev.pods)if(!s.pods.some(p=>p.name===o.name))log(L(`- ${esc(o.name)} supprimé (${sec()})`,`- ${esc(o.name)} deleted (${sec()})`),'d');
   const healthy=s.pods.filter(p=>p.ready&&p.phase==='Running').length>=3&&!s.pods.some(p=>p.phase!=='Running'||!p.ready);
   if(healthy&&Date.now()-incident.t0>1500){
     const ok=incident.ok,ko=incident.ko;
-    log(`Rétabli en ${sec()}. Pendant l'incident, ${ok} requête${ok>1?'s':''} sur ${ok+ko} ont abouti depuis votre navigateur.`,ko?'bad':'ok');
+    log(L(`Rétabli en ${sec()}. Pendant l'incident, ${ok} requête${ok>1?'s':''} sur ${ok+ko} ont abouti depuis votre navigateur.`,`Recovered in ${sec()}. During the incident, ${ok} out of ${ok+ko} request${ok+ko>1?'s':''} from your browser succeeded.`),ko?'bad':'ok');
     incident=null;$('chaosBtn').disabled=false;
   }
 }
@@ -372,14 +375,14 @@ $('chaosBtn').addEventListener('click',async()=>{
   const r=await api('/api/chaos'+(prev?.served_by?.pod?'?pod='+encodeURIComponent(prev.served_by.pod):''),{method:'POST'});
   if(r.status===202){
     incident={t0:Date.now(),ok:0,ko:0};
-    log(`kubectl evict ${esc(r.body.victim)} : c'est le pod qui vous a servi cette page, éviction acceptée`,'bad');probe();poll();
-    setTimeout(()=>{if(incident){log('Toujours pas rétabli après 90 s : là, j\'aurais reçu une alerte.','bad');incident=null;b.disabled=false}},90000);
+    log(L(`kubectl evict ${esc(r.body.victim)} : c'est le pod qui vous a servi cette page, éviction acceptée`,`kubectl evict ${esc(r.body.victim)}: the pod that served you this page, eviction accepted`),'bad');probe();poll();
+    setTimeout(()=>{if(incident){log(L('Toujours pas rétabli après 90 s : là, j\'aurais reçu une alerte.','Still not recovered after 90 s: at this point I would have been paged.'),'bad');incident=null;b.disabled=false}},90000);
   }else{
-    log(esc(r.body.message||'refusé'),'w');
+    log(msg(r.body.message),'w');
     // 429 : la limite anti-abus donne l'heure de la prochaine tentative, on l'affiche sur le bouton
     const until=r.body.retry_at?new Date(r.body.retry_at).getTime():Date.now()+3000,label=b.textContent;
     const tick=()=>{const s=Math.ceil((until-Date.now())/1000);
-      if(s>0){b.textContent=`Réessayer dans ${s} s`;setTimeout(tick,250)}else{b.textContent=label;b.disabled=false}};
+      if(s>0){b.textContent=L(`Réessayer dans ${s} s`,`Try again in ${s} s`);setTimeout(tick,250)}else{b.textContent=label;b.disabled=false}};
     tick();
   }
 });
@@ -388,7 +391,7 @@ $('chaosBtn').addEventListener('click',async()=>{
 async function ext(){
   try{
     const r=await fetch('/api/live/probe',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw 0;const d=await r.json();
-    $('ext').innerHTML=`<span>Vu de l'extérieur</span><span class="${d.up?'up':'down'}">● ${d.up?'UP':'DOWN'}</span><span>${esc(d.location)}</span><span><b>${fr(d.duration_s*1000,0)} ms</b> de bout en bout</span><span>dispo 24 h <b>${fr(d.avail_24h*100,2)} %</b></span>`;
+    $('ext').innerHTML=`<span>${L('Vu de l\'extérieur','Seen from outside')}</span><span class="${d.up?'up':'down'}">● ${d.up?'UP':'DOWN'}</span><span>${esc(d.location)}</span><span><b>${fr(d.duration_s*1000,0)} ms</b> ${L('de bout en bout','end to end')}</span><span>${L('dispo 24 h','24 h uptime')} <b>${fr(d.avail_24h*100,2)}${PC}</b></span>`;
   }catch(e){$('ext').hidden=true}
   setTimeout(ext,30000);
 }
@@ -406,15 +409,16 @@ function renderLoad(d){
   const h=d.hpa;let html='<span>autoscaler</span>';
   if(h){
     const n=Math.max(h.max,h.current,h.desired);
-    html+=`<span class="reps" title="pods : vert = en service, jaune = demandés">${Array.from({length:n},(_,i)=>`<i class="${i<h.current?'on':i<h.desired?'want':''}"></i>`).join('')}</span>`+
-      `<span><b>${h.current}</b> pods${h.desired!==h.current?` → <b>${h.desired}</b> demandés`:''} (min ${h.min}, max ${h.max})</span><span>CPU <b>${h.cpu_pct} %</b> de la requête, cible ${h.target_pct} %</span>`;
+    html+=`<span class="reps" title="${L('pods : vert = en service, jaune = demandés','pods: green = serving, yellow = requested')}">${Array.from({length:n},(_,i)=>`<i class="${i<h.current?'on':i<h.desired?'want':''}"></i>`).join('')}</span>`+
+      L(`<span><b>${h.current}</b> pods${h.desired!==h.current?` → <b>${h.desired}</b> demandés`:''} (min ${h.min}, max ${h.max})</span><span>CPU <b>${h.cpu_pct} %</b> de la requête, cible ${h.target_pct} %</span>`,
+        `<span><b>${h.current}</b> pods${h.desired!==h.current?` → <b>${h.desired}</b> requested`:''} (min ${h.min}, max ${h.max})</span><span>CPU <b>${h.cpu_pct}%</b> of request, target ${h.target_pct}%</span>`);
   }
-  if(d.active){const left=Math.max(0,Math.ceil((new Date(d.ends_at)-Date.now())/1000));html+=`<span class="c4">charge en cours, encore ${left} s</span><span class="loadbar"><i style="width:${100-left/90*100}%"></i></span>`}
+  if(d.active){const left=Math.max(0,Math.ceil((new Date(d.ends_at)-Date.now())/1000));html+=`<span class="c4">${L(`charge en cours, encore ${left} s`,`load running, ${left} s left`)}</span><span class="loadbar"><i style="width:${100-left/90*100}%"></i></span>`}
   $('hpa').innerHTML=html;
   const b=$('loadBtn'),r=d.retry_at?Math.ceil((new Date(d.retry_at)-Date.now())/1000):0;
-  if(d.active){b.disabled=true;b.textContent='Charge en cours…'}
-  else if(r>0){b.disabled=true;b.textContent=`Disponible dans ${r} s`}
-  else{b.disabled=false;b.textContent='Charger le site'}
+  if(d.active){b.disabled=true;b.textContent=L('Charge en cours…','Load running…')}
+  else if(r>0){b.disabled=true;b.textContent=L(`Disponible dans ${r} s`,`Available in ${r} s`)}
+  else{b.disabled=false;b.textContent=L('Charger le site','Load the site')}
 }
 async function pollLoad(){
   clearTimeout(loadTimer);
@@ -425,10 +429,10 @@ $('loadBtn').addEventListener('click',async()=>{
   const b=$('loadBtn');b.disabled=true;
   try{
     const r=await fetch('/api/load',{method:'POST'});const d=await r.json();
-    if(r.status===202){loadEnd=Date.now()+250000;log('Montée en charge lancée : 90 s de trafic interne, l\'autoscaler va réagir','w')}
-    else log(esc(d.message||'refusé'),'w');
+    if(r.status===202){loadEnd=Date.now()+250000;log(L('Montée en charge lancée : 90 s de trafic interne, l\'autoscaler va réagir','Load test started: 90 s of internal traffic, the autoscaler is about to react'),'w')}
+    else log(msg(d.message),'w');
     renderLoad(d);
-  }catch(e){log('montée en charge indisponible ici (aperçu hors cluster)','w')}
+  }catch(e){log(L('montée en charge indisponible ici (aperçu hors cluster)','load test unavailable here (preview outside the cluster)'),'w')}
   pollLoad();
 });
 pollLoad();
@@ -444,12 +448,13 @@ async function pollLogs(){
     let es=d.entries.filter(e=>(!hide||e.p!=='/api/status')&&(!only||e.v===me));
     const mine=d.entries.filter(e=>e.v===me).length;
     $('logrows').innerHTML=es.slice(-60).reverse().map(e=>{
-      const t=new Date(e.t).toLocaleTimeString('fr-FR');
+      const t=new Date(e.t).toLocaleTimeString(LOC);
       const org=e.load?'cluster':`${esc(e.cc||'??')}${e.colo?' · '+esc(e.colo):''}`;
-      return `<tr class="${e.v&&e.v===me?'me':''}${e.load?' load':''}"><td>${t}${e.v&&e.v===me?'<span class="you">vous</span>':''}</td><td>${org}</td><td>${esc(e.m)} ${esc(e.p)}${e.load?' <span title="générateur de charge">(charge)</span>':''}</td><td class="c${String(e.c)[0]}">${e.c}</td><td>${fr(e.ms,1)} ms</td><td title="${esc(e.pod)}">${esc(e.pod.replace(/^portfolio-/,''))} @ ${esc(e.node)}</td></tr>`}).join('')||'<tr><td colspan="6">aucune requête à afficher</td></tr>';
-    $('logstat').textContent=`${d.entries.length} requêtes récentes, lues sur ${d.pods} pod${d.pods>1?'s':''} · dont ${mine} de vous`;
+      const p=e.p==='(inconnu)'?L('(inconnu)','(unknown)'):e.p;
+      return `<tr class="${e.v&&e.v===me?'me':''}${e.load?' load':''}"><td>${t}${e.v&&e.v===me?`<span class="you">${L('vous','you')}</span>`:''}</td><td>${org}</td><td>${esc(e.m)} ${esc(p)}${e.load?` <span title="${L('générateur de charge','load generator')}">(${L('charge','load')})</span>`:''}</td><td class="c${String(e.c)[0]}">${e.c}</td><td>${fr(e.ms,1)} ms</td><td title="${esc(e.pod)}">${esc(e.pod.replace(/^portfolio-/,''))} @ ${esc(e.node)}</td></tr>`}).join('')||`<tr><td colspan="6">${L('aucune requête à afficher','no requests to show')}</td></tr>`;
+    $('logstat').textContent=L(`${d.entries.length} requêtes récentes, lues sur ${d.pods} pod${d.pods>1?'s':''} · dont ${mine} de vous`,`${d.entries.length} recent requests, read from ${d.pods} pod${d.pods>1?'s':''} · ${mine} of them yours`);
     $('logmode').innerHTML='<span class="badge b-live">live</span>';
-  }catch(e){$('logmode').innerHTML='<span class="badge b-demo">indisponible</span>';$('logrows').innerHTML='<tr><td colspan="6">Flux disponible sur thrallweb.fr, quand la page est servie par le cluster.</td></tr>'}
+  }catch(e){$('logmode').innerHTML=`<span class="badge b-demo">${L('indisponible','unavailable')}</span>`;$('logrows').innerHTML=`<tr><td colspan="6">${L('Flux disponible sur thrallweb.fr, quand la page est servie par le cluster.','Stream available on thrallweb.fr, when the page is served by the cluster.')}</td></tr>`}
   if(logsOn)logTimer=setTimeout(pollLogs,2000);
 }
 ['hidepoll','onlyme'].forEach(id=>$(id).addEventListener('change',pollLogs));
@@ -465,23 +470,23 @@ async function buildMap(){
   try{cf=((await (await fetch('/api/live/pods')).json()).pods||[]).filter(p=>p.ns==='cloudflared')}catch(e){}
   try{vms=(await (await fetch('/api/live/vms')).json()).vms||[]}catch(e){}
   try{const r=await fetch('/api/live/probe');if(r.ok)pr=await r.json()}catch(e){}
-  const pod=s?.served_by?.pod||'?',node=s?.served_by?.node||'?',vm=vms.find(v=>v.name===node);
+  const pod=s?.served_by?.pod||'?',node=s?.served_by?.node||'?',vm=vms.find(v=>v.name===node),nc=cf.length||2;
   hops.length=0;
   hops.push(
-   {t:'Vous',s:loc?'depuis '+loc:'votre navigateur',z:0,d:`<b>Votre navigateur</b><br>Il résout thrallweb.fr vers Cloudflare et ouvre une connexion HTTPS. Aller-retour complet mesuré à l'instant : <code>${fr(rtt,0)} ms</code>.`},
-   {t:'Cloudflare',s:colo||'edge',z:1,d:`<b>Cloudflare, datacenter ${esc(colo||'le plus proche')}</b><br>Termine le TLS, filtre les attaques et sert le cache. Le site n'a aucune IP publique : seul Cloudflare sait où il est.`},
-   {t:'Tunnel',s:'QUIC sortant',z:1,d:`<b>Cloudflare Tunnel</b><br>La connexion part du cluster vers Cloudflare, jamais l'inverse : aucun port n'est ouvert chez moi. Les points d'entrée internes (métriques de la sonde) sont en plus derrière Cloudflare Access.`},
-   {t:'cloudflared',s:`${cf.length||2} réplicas`,z:2,d:`<b>cloudflared</b>, ${cf.length||2} réplicas dans le cluster${cf.length?` (sur ${cf.map(p=>esc(p.node)).join(', ')})`:''}.<br>Ils maintiennent le tunnel et transmettent la requête au Service Kubernetes du site.`},
-   {t:'Service',s:'kube-proxy',z:2,d:`<b>Service portfolio</b><br>Une IP virtuelle qui répartit les requêtes entre les pods prêts${s?` (en ce moment ${s.pods.filter(p=>p.ready).length})`:''}. Un pod qui ne répond plus à /readyz en sort en 2 s.`},
-   {t:'Pod',s:pod.replace(/^portfolio-/,''),z:2,d:`<b>Pod ${esc(pod)}</b><br>Le conteneur Go qui vous a répondu : image distroless, non root, système de fichiers en lecture seule, 24 Mi de RAM demandés.`},
-   {t:node,s:vm?`${vm.vcpu} vCPU · ${gib(vm.mem_bytes)}`:'VM k3s',z:3,d:`<b>VM ${esc(node)}</b>${vm?` : ${vm.vcpu} vCPU, ${gib(vm.mem_bytes)} de RAM, démarrée il y a ${age(new Date(Date.now()-vm.uptime_s*1000))}, noyau <code>${esc(vm.kernel)}</code>`:''}.<br>Un des 3 nœuds control-plane k3s (etcd embarqué), créé par Terraform.`},
-   {t:'Hyperviseur',s:'KVM · Debian 12',z:3,d:`<b>Mon serveur</b><br>KVM / libvirt, disques des VM en qcow2 sur un RAID1 de SSD.${pr?` Vu de l'extérieur (sonde OVHcloud à Gravelines) : <code>${fr(pr.duration_s*1000,0)} ms</code>, dispo 24 h <code>${fr(pr.avail_24h*100,2)} %</code>.`:''}`}
+   {t:L('Vous','You'),s:loc?L('depuis ','from ')+loc:L('votre navigateur','your browser'),z:0,d:L(`<b>Votre navigateur</b><br>Il résout thrallweb.fr vers Cloudflare et ouvre une connexion HTTPS. Aller-retour complet mesuré à l'instant : <code>${fr(rtt,0)} ms</code>.`,`<b>Your browser</b><br>It resolves thrallweb.fr to Cloudflare and opens an HTTPS connection. Full round trip measured just now: <code>${fr(rtt,0)} ms</code>.`)},
+   {t:'Cloudflare',s:colo||'edge',z:1,d:L(`<b>Cloudflare, datacenter ${esc(colo||'le plus proche')}</b><br>Termine le TLS, filtre les attaques et sert le cache. Le site n'a aucune IP publique : seul Cloudflare sait où il est.`,`<b>Cloudflare, ${esc(colo||'nearest')} datacenter</b><br>Terminates TLS, filters attacks and serves the cache. The site has no public IP: only Cloudflare knows where it lives.`)},
+   {t:'Tunnel',s:L('QUIC sortant','outbound QUIC'),z:1,d:L(`<b>Cloudflare Tunnel</b><br>La connexion part du cluster vers Cloudflare, jamais l'inverse : aucun port n'est ouvert chez moi. Les points d'entrée internes (métriques de la sonde) sont en plus derrière Cloudflare Access.`,`<b>Cloudflare Tunnel</b><br>The connection goes from the cluster out to Cloudflare, never the other way round: no port is open at home. Internal endpoints (the probe's metrics) also sit behind Cloudflare Access.`)},
+   {t:'cloudflared',s:L(`${nc} réplicas`,`${nc} replicas`),z:2,d:L(`<b>cloudflared</b>, ${nc} réplicas dans le cluster${cf.length?` (sur ${cf.map(p=>esc(p.node)).join(', ')})`:''}.<br>Ils maintiennent le tunnel et transmettent la requête au Service Kubernetes du site.`,`<b>cloudflared</b>, ${nc} replicas in the cluster${cf.length?` (on ${cf.map(p=>esc(p.node)).join(', ')})`:''}.<br>They keep the tunnel up and forward the request to the site's Kubernetes Service.`)},
+   {t:'Service',s:'kube-proxy',z:2,d:L(`<b>Service portfolio</b><br>Une IP virtuelle qui répartit les requêtes entre les pods prêts${s?` (en ce moment ${s.pods.filter(p=>p.ready).length})`:''}. Un pod qui ne répond plus à /readyz en sort en 2 s.`,`<b>portfolio Service</b><br>A virtual IP that spreads requests across the ready pods${s?` (${s.pods.filter(p=>p.ready).length} right now)`:''}. A pod that stops answering /readyz is taken out within 2 s.`)},
+   {t:'Pod',s:pod.replace(/^portfolio-/,''),z:2,d:L(`<b>Pod ${esc(pod)}</b><br>Le conteneur Go qui vous a répondu : image distroless, non root, système de fichiers en lecture seule, 24 Mi de RAM demandés.`,`<b>Pod ${esc(pod)}</b><br>The Go container that answered you: distroless image, non-root, read-only file system, 24 Mi of RAM requested.`)},
+   {t:node,s:vm?`${vm.vcpu} vCPU · ${gib(vm.mem_bytes)}`:L('VM k3s','k3s VM'),z:3,d:L(`<b>VM ${esc(node)}</b>${vm?` : ${vm.vcpu} vCPU, ${gib(vm.mem_bytes)} de RAM, démarrée il y a ${age(new Date(Date.now()-vm.uptime_s*1000))}, noyau <code>${esc(vm.kernel)}</code>`:''}.<br>Un des 3 nœuds control-plane k3s (etcd embarqué), créé par Terraform.`,`<b>VM ${esc(node)}</b>${vm?`: ${vm.vcpu} vCPU, ${gib(vm.mem_bytes)} of RAM, up for ${age(new Date(Date.now()-vm.uptime_s*1000))}, kernel <code>${esc(vm.kernel)}</code>`:''}.<br>One of the 3 k3s control-plane nodes (embedded etcd), created by Terraform.`)},
+   {t:L('Hyperviseur','Hypervisor'),s:'KVM · Debian 12',z:3,d:L(`<b>Mon serveur</b><br>KVM / libvirt, disques des VM en qcow2 sur un RAID1 de SSD.${pr?` Vu de l'extérieur (sonde OVHcloud à Gravelines) : <code>${fr(pr.duration_s*1000,0)} ms</code>, dispo 24 h <code>${fr(pr.avail_24h*100,2)} %</code>.`:''}`,`<b>My server</b><br>KVM / libvirt, VM disks in qcow2 on an SSD RAID1.${pr?` Seen from outside (OVHcloud probe in Gravelines): <code>${fr(pr.duration_s*1000,0)} ms</code>, 24 h uptime <code>${fr(pr.avail_24h*100,2)}%</code>.`:''}`)}
   );
   drawMap();
 }
 const gib=b=>fr(b/1073741824,1)+' Gi';
 function drawMap(){
-  const W=1000,n=hops.length,gap=W/n,y=120,zones=[['Internet',0,0],['Cloudflare',1,2],['Cluster k3s',3,5],['Mon serveur',6,7]];
+  const W=1000,n=hops.length,gap=W/n,y=120,zones=[['Internet',0,0],['Cloudflare',1,2],[L('Cluster k3s','k3s cluster'),3,5],[L('Mon serveur','My server'),6,7]];
   let g=zones.map(([l,a,b])=>`<rect class="zone" x="${a*gap+4}" y="40" width="${(b-a+1)*gap-8}" height="150" rx="12"/><text class="zl" x="${a*gap+16}" y="60">${l}</text>`).join('');
   g+=`<path class="link" d="M${gap/2} ${y} H${W-gap/2}" id="mappath"/>`;
   g+=hops.map((h,i)=>{const x=i*gap+gap/2;return `<g class="hop${i===sel?' sel':''}" tabindex="0" role="button" aria-label="${esc(h.t)}" data-i="${i}"><rect x="${x-52}" y="${y-30}" width="104" height="60" rx="10"/><text x="${x}" y="${y-4}" text-anchor="middle">${esc(h.t.slice(0,13))}</text><text class="sm" x="${x}" y="${y+15}" text-anchor="middle">${esc(String(h.s).slice(0,16))}</text></g>`}).join('');
@@ -499,7 +504,7 @@ new IntersectionObserver(([en],o)=>{if(!en.isIntersecting)return;o.disconnect();
 let timer;
 async function poll(){
   clearTimeout(timer);
-  try{const r=await api('/api/status');render(r.body)}catch(e){$('errs').hidden=false;$('errs').textContent='Statut indisponible : '+e.message}
+  try{const r=await api('/api/status');render(r.body)}catch(e){$('errs').hidden=false;$('errs').textContent=L('Statut indisponible : ','Status unavailable: ')+e.message}
   timer=setTimeout(poll,incident?1000:document.hidden?15000:3000);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});

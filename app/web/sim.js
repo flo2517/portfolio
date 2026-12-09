@@ -1,3 +1,33 @@
+// Langue : ?lang=fr|en (mémorisé), sinon le choix déjà mémorisé, sinon la première langue du navigateur
+// parmi fr et en, anglais par défaut. Stockée dans localStorage : pas de cookie.
+(()=>{
+  const ok=x=>x==='fr'||x==='en';
+  let l=null;
+  try{const q=new URLSearchParams(location.search).get('lang');if(ok(q)){localStorage.setItem('lang',q);const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u.pathname+u.search+u.hash)}l=localStorage.getItem('lang')}catch(e){}
+  if(!ok(l))l=(navigator.languages||[navigator.language||'']).map(x=>String(x).slice(0,2).toLowerCase()).find(ok)||'en';
+  window.LANG=l;window.LOC=l==='en'?'en-GB':'fr-FR';
+  window.L=(fr,en)=>l==='en'?en:fr;
+  document.documentElement.lang=l;
+  // Messages renvoyés par l'API (en français côté serveur)
+  const M={
+    "doucement : un incident à la fois par visiteur":"easy: one incident at a time per visitor",
+    "quelqu'un vient déjà de casser un pod, regardez-le revenir":"someone just broke a pod, watch it come back",
+    "l'éviction a échoué (voir les logs)":"the eviction failed (see the logs)",
+    "vous venez d'évincer le pod qui vous a servi cette page, Kubernetes le recrée":"you just evicted the pod that served you this page, Kubernetes is recreating it",
+    "mode démo : commande live disponible seulement sur le vrai cluster":"demo mode: live commands only work on the real cluster",
+    "une montée en charge par visiteur toutes les 4 minutes":"one load test per visitor every 4 minutes",
+    "une montée en charge est déjà en cours ou vient de se terminer : regardez l'autoscaler":"a load test is already running or just finished: watch the autoscaler",
+    "90 s de trafic envoyées au site depuis l'intérieur du cluster":"90 s of traffic sent to the site from inside the cluster",
+    "le cluster est déjà en train de se réparer, réessayez dans quelques secondes":"the cluster is already healing itself, try again in a few seconds"
+  };
+  window.tmsg=m=>l==='en'&&M[m]||m;
+  // Textes statiques : data-en remplace le contenu, data-en-<attribut> remplace l'attribut
+  if(l==='en')for(const e of document.querySelectorAll('*')){
+    if(e.hasAttribute('data-en'))e.innerHTML=e.getAttribute('data-en');
+    for(const a of [...e.attributes])if(a.name.startsWith('data-en-'))e.setAttribute(a.name.slice(8),a.value);
+  }
+  for(const a of document.querySelectorAll('.lang a'))if(a.lang===l)a.setAttribute('aria-current','true');
+})();
 // Jeton visiteur : 8 caractères aléatoires, propres à cet onglet, envoyés au site pour que le flux de logs
 // puisse surligner VOS requêtes. Ni cookie, ni IP, ni empreinte : il disparaît en fermant l'onglet.
 (()=>{

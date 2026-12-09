@@ -1,5 +1,5 @@
 # Tableau de bord du site, chargé par le sidecar de Grafana (label grafana_dashboard).
-# Ses panneaux sont intégrés dans la page d'accueil (/d-solo/portfolio).
+# Ses panneaux sont intégrés dans la page d'accueil (/d-solo/portfolio, et portfolio-en pour la version anglaise).
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -344,6 +344,370 @@ data:
          },
          "expr": "vector(14.4 * 0.001)",
          "legendFormat": "seuil alerte rapide",
+         "refId": "C"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "percentunit",
+         "custom": {
+          "lineWidth": 2,
+          "fillOpacity": 12,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {
+        "legend": {
+         "displayMode": "list",
+         "placement": "bottom"
+        },
+        "tooltip": {
+         "mode": "multi"
+        }
+       }
+      }
+     ]
+    }
+  portfolio-en.json: |
+    {
+     "uid": "portfolio-en",
+     "title": "Portfolio: the site in production",
+     "tags": [
+      "portfolio"
+     ],
+     "timezone": "browser",
+     "refresh": "30s",
+     "time": {
+      "from": "now-3h",
+      "to": "now"
+     },
+     "schemaVersion": 39,
+     "editable": false,
+     "panels": [
+      {
+       "id": 1,
+       "type": "stat",
+       "title": "30-day availability (external probe)",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 6
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "avg_over_time(probe_success{job=\"portfolio-external\"}[30d])",
+         "legendFormat": "availability",
+         "refId": "A"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "percentunit",
+         "decimals": 3,
+         "thresholds": {
+          "mode": "absolute",
+          "steps": [
+           {
+            "color": "red",
+            "value": null
+           },
+           {
+            "color": "orange",
+            "value": 0.998
+           },
+           {
+            "color": "green",
+            "value": 0.999
+           }
+          ]
+         }
+        },
+        "overrides": []
+       },
+       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ]
+        }
+       }
+      },
+      {
+       "id": 2,
+       "type": "gauge",
+       "title": "Remaining error budget (SLO 99.9%)",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+       },
+       "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 6
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "clamp_min(1 - (1 - avg_over_time(probe_success{job=\"portfolio-external\"}[30d])) / 0.001, 0)",
+         "legendFormat": "budget",
+         "refId": "A"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "percentunit",
+         "min": 0,
+         "max": 1,
+         "thresholds": {
+          "mode": "absolute",
+          "steps": [
+           {
+            "color": "red",
+            "value": null
+           },
+           {
+            "color": "orange",
+            "value": 0.25
+           },
+           {
+            "color": "green",
+            "value": 0.5
+           }
+          ]
+         }
+        },
+        "overrides": []
+       },
+       "options": {
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ]
+        }
+       }
+      },
+      {
+       "id": 3,
+       "type": "timeseries",
+       "title": "Latency: server view (p95) and view from Gravelines",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 6
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "histogram_quantile(0.95, sum by (le) (rate(portfolio_http_request_duration_seconds_bucket[2m])))",
+         "legendFormat": "server p95",
+         "refId": "A"
+        },
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "probe_duration_seconds{job=\"portfolio-external\"}",
+         "legendFormat": "external probe, end to end",
+         "refId": "B"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "s",
+         "custom": {
+          "lineWidth": 2,
+          "fillOpacity": 12,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {
+        "legend": {
+         "displayMode": "list",
+         "placement": "bottom"
+        },
+        "tooltip": {
+         "mode": "multi"
+        }
+       }
+      },
+      {
+       "id": 4,
+       "type": "timeseries",
+       "title": "Traffic by HTTP code",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 7
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "sum by (code) (rate(portfolio_http_requests_total[1m]))",
+         "legendFormat": "{{code}}",
+         "refId": "A"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "reqps",
+         "custom": {
+          "lineWidth": 2,
+          "fillOpacity": 12,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {
+        "legend": {
+         "displayMode": "list",
+         "placement": "bottom"
+        },
+        "tooltip": {
+         "mode": "multi"
+        }
+       }
+      },
+      {
+       "id": 5,
+       "type": "timeseries",
+       "title": "Site pods and autoscaler",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 7
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "kube_deployment_status_replicas_available{namespace=\"portfolio\",deployment=\"portfolio\"}",
+         "legendFormat": "available pods",
+         "refId": "A"
+        },
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "kube_horizontalpodautoscaler_status_desired_replicas{namespace=\"portfolio\"}",
+         "legendFormat": "wanted by the HPA",
+         "refId": "B"
+        },
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"portfolio\",container=\"portfolio\"}[1m]))",
+         "legendFormat": "total CPU (cores)",
+         "refId": "C"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "short",
+         "custom": {
+          "lineWidth": 2,
+          "fillOpacity": 12,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {
+        "legend": {
+         "displayMode": "list",
+         "placement": "bottom"
+        },
+        "tooltip": {
+         "mode": "multi"
+        }
+       }
+      },
+      {
+       "id": 6,
+       "type": "timeseries",
+       "title": "Error rate and alert thresholds (burn rate)",
+       "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 6
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "portfolio:error_ratio:rate5m",
+         "legendFormat": "errors 5 min",
+         "refId": "A"
+        },
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "portfolio:error_ratio:rate1h",
+         "legendFormat": "errors 1 h",
+         "refId": "B"
+        },
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+         },
+         "expr": "vector(14.4 * 0.001)",
+         "legendFormat": "fast alert threshold",
          "refId": "C"
         }
        ],
