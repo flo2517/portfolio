@@ -70,6 +70,12 @@ tr.new td{animation:flash 1.6s}
 .chaos p{margin:0 0 6px;font-size:14px;color:var(--pdim)}
 #log{font:13px/1.6 "JetBrains Mono",monospace;max-height:9.6em;overflow-y:auto}
 #log div{white-space:pre-wrap}#log .t{color:var(--pdim)}#log .ok{color:var(--ok)}#log .bad{color:var(--coral)}#log .w{color:var(--warn)}
+.ext{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);font:13px "JetBrains Mono",monospace;color:var(--pdim)}
+.ext b{color:#fff;font-weight:600}.ext .up{color:var(--ok)}.ext .down{color:var(--coral)}
+.try{margin-top:auto;padding-top:14px}
+.try button{font:13px "JetBrains Mono",monospace;color:light-dark(#1a2b8f,#b9c8ff);background:none;border:1px dashed light-dark(#b9c4ea,#33407a);border-radius:6px;padding:0 10px;min-height:36px;cursor:pointer}
+.try button:hover{border-style:solid}.try button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.try small{color:var(--muted);margin-left:8px;font-size:12px}
 .errs{padding:8px 18px;font:12px "JetBrains Mono",monospace;color:var(--warn);border-top:1px solid var(--line)}
 .lead{color:var(--muted);max-width:66ch;margin:0 0 24px}
 .arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;counter-reset:step}
@@ -105,7 +111,7 @@ footer code{font-family:"JetBrains Mono",monospace}
 <header class="band"><div class="wrap">
   <nav aria-label="Navigation"><b>florian@prod</b><a href="#live">En direct</a><a href="#archi">Architecture</a><a href="#projets">Projets</a><a href="#shell">Terminal</a><a href="#contact">Contact</a></nav>
   <h1>Ce site tourne en prod. La mienne.</h1>
-  <p class="lede">Je suis Florian Jeandenans, ingénieur systèmes et SRE. Plutôt qu'un CV, voici un cluster Kubernetes que j'ai monté chez moi : trois VM KVM, déployées par Terraform et Ansible, livrées par Argo CD, surveillées par VictoriaMetrics. Tout ce qui suit est réel. Vous pouvez même le casser.</p>
+  <p class="lede">Je suis Florian Jeandenans, ingénieur systèmes et SRE. Plutôt qu'un CV, voici le cluster Kubernetes que j'ai monté chez moi : trois VM KVM créées par Terraform, configurées par Ansible, livrées par Argo CD, surveillées par VictoriaMetrics et sondées depuis l'extérieur. Tout ce qui suit est réel. Vous pouvez même le casser.</p>
   <div class="cta"><a class="hbtn" href="#live">Casser un pod</a><a class="hbtn alt" href="#shell">Ouvrir le shell <code>$ ssh florian@prod</code></a></div>
   <div class="served" id="served"><span class="pulse"></span><span>connexion au cluster…</span></div>
 </div></header>
@@ -131,56 +137,57 @@ footer code{font-family:"JetBrains Mono",monospace}
         <div id="log" aria-live="polite"></div>
       </div>
     </div>
+    <div class="ext" id="ext" aria-live="off"><span>Vu de l'extérieur</span><span>sonde en cours de lecture…</span></div>
     <div class="errs" id="errs" hidden></div>
   </div>
 </div></section>
 
 <section class="band" id="shell" aria-label="Terminal interactif"><div class="wrap">
-  <div class="shellhead"><div><h2>Ou passez par le shell</h2><p class="lead" style="margin:0">Le même portfolio, comme un serveur qu'on découvre en SSH. Tapez <code>help</code>, ou <code>status</code> et <code>chaos</code> pour piloter ce cluster depuis la ligne de commande.</p></div><a class="btn" href="terminal.html">Plein écran</a></div>
-  <iframe src="terminal.html#embed" title="Terminal interactif du portfolio" loading="lazy" class="shellframe"></iframe>
+  <div class="shellhead"><div><h2>Ou passez par le shell</h2><p class="lead" style="margin:0">Le même portfolio, comme un serveur qu'on découvre en SSH. Les commandes <b>live</b> (<code>top</code>, <code>kubectl</code>, <code>deploy</code>, <code>probe</code>, <code>chaos</code>…) lisent ce cluster. Les commandes <b>rejouées</b> reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</p></div><a class="btn" href="terminal.html">Plein écran</a></div>
+  <iframe id="shellframe" src="terminal.html#embed" title="Terminal interactif du portfolio" loading="lazy" class="shellframe"></iframe>
 </div></section>
 
 <section class="band" id="archi"><div class="wrap">
   <h2>Comment c'est construit</h2>
-  <p class="lead">La même démarche que pour l'hébergement critique que j'exploite au travail, à l'échelle d'un serveur perso. Le code est public : chaque brique ci-dessous est un dossier du dépôt.</p>
+  <p class="lead">La même démarche que pour l'hébergement critique que j'exploite au travail, à l'échelle d'un serveur perso. Le code est public : chaque brique ci-dessous est un dossier du <a href="https://github.com/flo2517/portfolio" rel="noopener">dépôt</a>.</p>
   <div class="arch">
-    <div><h3>Infrastructure as Code</h3><p>Terraform (provider libvirt) crée trois VM Debian sur mon hyperviseur KVM, disques sur ZFS. Cloud-init les prépare.</p><div class="tags"><span>Terraform</span><span>KVM</span><span>ZFS</span></div></div>
+    <div><h3>Infrastructure as Code</h3><p>Terraform (provider libvirt) crée trois VM Debian 13 sur mon hyperviseur KVM, disques qcow2 sur un RAID1 de SSD. Cloud-init les prépare.</p><div class="tags"><span>Terraform</span><span>KVM</span><span>cloud-init</span></div></div>
     <div><h3>Cluster</h3><p>Ansible installe k3s en haute dispo : trois nœuds control-plane avec etcd embarqué. Un nœud peut tomber sans que le cluster perde le quorum.</p><div class="tags"><span>Ansible</span><span>k3s</span><span>etcd</span></div></div>
-    <div><h3>GitOps</h3><p>Un push construit l'image dans GitHub Actions, met à jour le tag dans Git, et Argo CD synchronise le cluster. Aucun kubectl apply à la main.</p><div class="tags"><span>GitHub Actions</span><span>Argo CD</span><span>Kustomize</span></div></div>
-    <div><h3>Exposition</h3><p>Aucun port ouvert chez moi : un Cloudflare Tunnel sort du cluster vers Cloudflare, qui sert le trafic en HTTPS.</p><div class="tags"><span>Cloudflare Tunnel</span><span>Zero Trust</span></div></div>
-    <div><h3>Observabilité</h3><p>VictoriaMetrics collecte les métriques des nœuds et du site. Ce tableau de bord interroge la même base que mes alertes.</p><div class="tags"><span>VictoriaMetrics</span><span>Grafana</span><span>vmalert</span></div></div>
-    <div><h3>Vue de l'extérieur</h3><p>Un petit VPS sonde le site depuis Internet. C'est lui qui fait foi pour le SLO : si ma box tombe, il le voit.</p><div class="tags"><span>blackbox</span><span>SLO</span></div></div>
+    <div><h3>GitOps</h3><p>Un push teste et construit l'image dans GitHub Actions, met à jour le tag dans Git, et Argo CD synchronise le cluster. Aucun kubectl apply à la main, aucun secret dans Git.</p><div class="tags"><span>GitHub Actions</span><span>Argo CD</span><span>Kustomize</span></div></div>
+    <div><h3>Exposition</h3><p>Aucun port ouvert chez moi : un Cloudflare Tunnel sort du cluster vers Cloudflare, qui sert le trafic en HTTPS. Les points d'entrée internes sont protégés par Cloudflare Access.</p><div class="tags"><span>Cloudflare Tunnel</span><span>Access</span></div></div>
+    <div><h3>Observabilité</h3><p>VictoriaMetrics collecte les métriques des nœuds, des pods et du site. Ce tableau de bord et le terminal interrogent la même base que mes alertes.</p><div class="tags"><span>VictoriaMetrics</span><span>Grafana</span><span>vmalert</span></div></div>
+    <div><h3>Vue de l'extérieur</h3><p>Un VPS OpenStack chez OVHcloud, créé lui aussi par Terraform, sonde le site toutes les 30 s depuis Gravelines. C'est lui qui fait foi pour le SLO : si ma box tombe, il le voit.</p><div class="tags"><span>OpenStack</span><span>blackbox</span><span>SLO</span></div></div>
   </div>
 </div></section>
 
 <section class="band" id="projets" style="padding-top:0"><div class="wrap">
   <h2>Ce que je fais en production</h2>
-  <p class="lead">Depuis 2022 chez SKINsoft, j'exploite une centaine de serveurs physiques et environ 300 VM pour des hébergements critiques. Les sujets dont je suis le plus fier :</p>
+  <p class="lead">Depuis 2022 chez SKINsoft, j'exploite une centaine de serveurs physiques et environ 300 VM pour des hébergements critiques. Les sujets dont je suis le plus fier, chacun avec sa commande à essayer dans le terminal :</p>
   <div class="cards">
     <article class="card"><div class="num">01</div><h3>Cluster Elasticsearch</h3><p>Mise en place et gestion d'un cluster Elasticsearch de production.</p>
       <ul><li>Dimensionnement, réplication et placement des shards</li><li>Sauvegardes par snapshots et restauration testée</li><li>Montées de version sans interruption, nœud par nœud</li></ul>
-      <div class="tags"><span>Elasticsearch</span><span>KVM</span><span>Ansible</span></div></article>
+      <div class="tags"><span>Elasticsearch</span><span>KVM</span><span>Ansible</span></div><div class="try"><button type="button" data-cmd="curl es:9200/_cluster/health">$ curl es:9200/_cluster/health</button><small>rejoué</small></div></article>
     <article class="card"><div class="num">02</div><h3>De Nagios à VictoriaMetrics</h3><p>La supervision de tout le parc, et sa modernisation.</p>
       <ul><li>Checks, alertes et escalades Nagios / Naemon sur ~400 machines</li><li>Passage aux métriques : VictoriaMetrics et Grafana</li><li>Le tableau de bord ci-dessus utilise la même stack</li></ul>
-      <div class="tags"><span>Nagios</span><span>Naemon</span><span>VictoriaMetrics</span><span>Grafana</span></div></article>
+      <div class="tags"><span>Nagios</span><span>Naemon</span><span>VictoriaMetrics</span><span>Grafana</span></div><div class="try"><button type="button" data-cmd="top">$ top</button><small>live</small></div></article>
     <article class="card"><div class="num">03</div><h3>Stockage objet MinIO</h3><p>Un cluster MinIO de 4 nœuds × 4 disques en erasure coding.</p>
       <ul><li>Tolérance à la perte de disques et de nœuds</li><li>Politiques de cycle de vie et de rétention</li><li>Étude de migration vers RustFS</li></ul>
-      <div class="tags"><span>MinIO</span><span>S3</span><span>RustFS</span></div></article>
+      <div class="tags"><span>MinIO</span><span>S3</span><span>RustFS</span></div><div class="try"><button type="button" data-cmd="mc admin info">$ mc admin info</button><small>rejoué</small></div></article>
     <article class="card"><div class="num">04</div><h3>Le Manager</h3><p>L'application interne de gestion du parc, développée à deux.</p>
       <ul><li><span class="ph" title="À préciser par Florian">Inventaire des serveurs, VM et clients hébergés</span></li><li>Back Symfony, front Vue.js</li></ul>
       <div class="tags"><span>Symfony</span><span>Vue.js</span><span>PHP</span></div></article>
     <article class="card"><div class="num">05</div><h3>IA et RAG</h3><p>Mise en service d'un serveur d'inférence et premiers usages internes.</p>
       <ul><li>Serveur 2× NVIDIA L40S, modèles servis en local</li><li>RAG sur la documentation et les logs d'exploitation</li><li><span class="ph" title="À préciser par Florian">Assistant d'analyse d'incidents</span></li></ul>
-      <div class="tags"><span>LLM</span><span>RAG</span><span>GPU</span></div></article>
+      <div class="tags"><span>LLM</span><span>RAG</span><span>GPU</span></div><div class="try"><button type="button" data-cmd="rag pourquoi es-data-2 est lent ?">$ rag pourquoi es-data-2 est lent ?</button><small>rejoué</small></div></article>
     <article class="card"><div class="num">06</div><h3>Sauvegardes avec restic</h3><p>Des sauvegardes chiffrées, dédupliquées, et surtout restaurables.</p>
       <ul><li>Sauvegardes chiffrées et dédupliquées vers MooseFS</li><li>Rétention et purge automatisées</li><li>Tests de restauration réguliers : une sauvegarde non testée n'existe pas</li></ul>
-      <div class="tags"><span>restic</span><span>MooseFS</span><span>Ansible</span></div></article>
+      <div class="tags"><span>restic</span><span>MooseFS</span><span>Ansible</span></div><div class="try"><button type="button" data-cmd="restic snapshots">$ restic snapshots</button><small>rejoué</small></div></article>
     <article class="card"><div class="num">07</div><h3>Stockage distribué MooseFS</h3><p>Un système de fichiers distribué pour les données partagées du parc.</p>
       <ul><li><span class="ph" title="À préciser par Florian">Master, chunkservers et réplication des chunks</span></li><li>Tolérance à la perte d'un serveur de stockage</li></ul>
-      <div class="tags"><span>MooseFS</span><span>stockage distribué</span></div></article>
+      <div class="tags"><span>MooseFS</span><span>stockage distribué</span></div><div class="try"><button type="button" data-cmd="mfscli -SHD">$ mfscli -SHD</button><small>rejoué</small></div></article>
   </div>
   <div class="more">
-    <div><b>Parc de virtualisation</b><span>100 serveurs, ~300 VM KVM / libvirt sur Debian, déployés avec Ansible.</span></div>
+    <div><b>Parc de virtualisation</b><span>100 serveurs, ~300 VM KVM / libvirt sur Debian, déployés avec Ansible. Même outillage que ce site : <code>virsh list</code>.</span></div>
     <div><b>Mini-datacenter</b><span>Conçu de A à Z : baie, onduleur, serveurs, réseau.</span></div>
     <div><b>Réseau haute dispo</b><span>pfSense HA (CARP), VLAN, PKI interne, Squid, VPN.</span></div>
     <div><b>Kubernetes pour la CI</b><span>Cluster piloté par Argo CD qui exécute les tests e2e.</span></div>
@@ -305,6 +312,22 @@ $('chaosBtn').addEventListener('click',async()=>{
     tick();
   }
 });
+
+/* Bande « vu de l'extérieur » : la sonde blackbox du VPS (données réelles, rafraîchies toutes les 30 s). */
+async function ext(){
+  try{
+    const r=await fetch('/api/live/probe',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw 0;const d=await r.json();
+    $('ext').innerHTML=`<span>Vu de l'extérieur</span><span class="${d.up?'up':'down'}">● ${d.up?'UP':'DOWN'}</span><span>${esc(d.location)}</span><span><b>${fr(d.duration_s*1000,0)} ms</b> de bout en bout</span><span>dispo 24 h <b>${fr(d.avail_24h*100,2)} %</b></span>`;
+  }catch(e){$('ext').hidden=true}
+  setTimeout(ext,30000);
+}
+ext();
+document.querySelectorAll('.try button').forEach(b=>b.addEventListener('click',()=>{
+  const f=$('shellframe');f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  const send=()=>f.contentWindow.postMessage({cmd:b.dataset.cmd},location.origin);
+  if(f.dataset.ready)send();else{f.loading='eager';f.addEventListener('load',()=>setTimeout(send,1500),{once:true})}
+}));
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='terminal-ready')$('shellframe').dataset.ready='1'});
 
 let timer;
 async function poll(){

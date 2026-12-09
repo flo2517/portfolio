@@ -22,6 +22,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 header.band{background:var(--band);color:#fff;padding-bottom:clamp(90px,12vw,140px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font:600 clamp(32px,5vw,52px)/1.05 "Space Grotesk",sans-serif;margin:0 0 10px;text-wrap:balance}
+nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:clamp(20px,4vw,40px)}
+nav b{font:600 16px "Space Grotesk",sans-serif;margin-right:auto}
+nav a{color:#dfe6ff;text-decoration:none}nav a:hover{color:#fff;text-decoration:underline}
 header p{margin:0;max-width:62ch;font-size:17px;color:#dfe6ff}
 .ph{border-bottom:1px dashed currentColor;cursor:help}
 main.band{padding-top:0;margin-top:clamp(-120px,-10vw,-70px)}
@@ -54,16 +57,17 @@ footer{font-size:13px;color:var(--muted);padding:0 max(5vw,16px) 32px}
 </head>
 <body>
 <header class="band"><div class="wrap">
+  <nav aria-label="Navigation"><b>florian@prod</b><a href="index.html#live">En direct</a><a href="index.html#archi">Architecture</a><a href="index.html#projets">Projets</a><a href="index.html#contact">Contact</a></nav>
   <h1>Florian Jeandenans, ingénieur systèmes et SRE</h1>
-  <p>100 serveurs, environ 300 VM, Elasticsearch, MinIO, de la supervision et maintenant de l'IA. Plutôt qu'un CV, une machine à interroger : tapez <b>help</b>, ou cliquez sur une commande.</p>
+  <p>Ce terminal tourne sur mon propre cluster Kubernetes, et il le lit en direct. Plutôt qu'un CV, une machine à interroger : tapez <b>help</b>, ou cliquez sur une commande.</p>
 </div></header>
 
 <main class="band"><div class="wrap">
   <section class="win" aria-label="Terminal interactif">
-    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>florian@portfolio: ~ (ssh)</span></div>
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>florian@prod: ~ (ssh)</span></div>
     <div id="term">
       <div id="out" aria-live="polite"></div>
-      <div class="line" id="pl"><span class="p" id="ps">florian@portfolio:~$</span><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Commande"></div>
+      <div class="line" id="pl"><span class="p" id="ps">florian@prod:~$</span><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Commande"></div>
     </div>
     <div class="chips" id="chips"></div>
   </section>
@@ -74,7 +78,7 @@ footer{font-size:13px;color:var(--muted);padding:0 max(5vw,16px) 32px}
     <div><h2>Raccourcis</h2><p>Tab complète, ↑ ↓ parcourent l'historique, Ctrl+C ou q arrêtent une commande, Ctrl+L efface. <a href="index.html">Retour au tableau de bord</a>.</p></div>
   </div>
 </div></main>
-<footer><div class="wrap">Module terminal du portfolio. Contenu issu du CV d'octobre 2026.</div></footer>
+<footer><div class="wrap">Pas de cookie, pas de traceur. Code source sur <a href="https://github.com/flo2517/portfolio" rel="noopener">GitHub</a>.</div></footer>
 
 <script src="sim.js"></script>
 <script>
@@ -159,7 +163,7 @@ def('ls','lister les fichiers',args=>{
 def('cd','changer de dossier',args=>{
   const t=(args[0]||'~').replace(/\/$/,'');
   if(t==='projets'||t==='~/projets')cwd='~/projets';else if(t==='~'||t==='..')cwd='~';else{print(`cd: ${esc(t)}: Aucun dossier de ce type`,'c');return}
-  ps.textContent=`florian@portfolio:${cwd}$`;
+  ps.textContent=`florian@prod:${cwd}$`;
 },true);
 def('cat','afficher un fichier ou un projet',args=>{
   let t=(args[0]||'').replace(/\/$/,'');
@@ -450,6 +454,7 @@ inp.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(busy&&((e.key==='c'&&e.ctrlKey)||e.key==='q')){cancel=true;print('^C','d')}});
 term.addEventListener('click',()=>{if(!getSelection().toString())inp.focus({preventScroll:true})});
 
+window.addEventListener('message',e=>{if(e.origin!==location.origin||typeof e.data?.cmd!=='string')return;const run=()=>{if(busy){cancel=true;setTimeout(run,300);return}inp.value=e.data.cmd;submit(e.data.cmd)};run()});
 const chips=['status','chaos','top','deploy','kubectl get pods -A','probe','traceroute','virsh list','whoami','projets','git log','restic snapshots','rag pourquoi es-data-2 est lent ?','contact','help'];
 const cb=document.getElementById('chips');
 cb.innerHTML=chips.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
@@ -461,6 +466,7 @@ cb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   print('Bienvenue. Tapez <span class="p">help</span> pour commencer, ou <span class="p">whoami</span> pour faire connaissance.');
   print('<span class="d">Les commandes <span class="g">live</span> (status, chaos, top, kubectl, virsh, deploy, probe, ping, traceroute, curl) lisent le vrai cluster qui sert ce site. Les commandes <span class="y">rejouées</span> reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</span>');
   print('');busy=false;cancel=false;pl.style.visibility='';if(!EMBED)inp.focus({preventScroll:true});
+  if(EMBED&&window.parent!==window)window.parent.postMessage('terminal-ready',location.origin);
 })();
 }
 </script>
