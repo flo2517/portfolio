@@ -42,12 +42,12 @@ Pendant l'incident, le navigateur du visiteur interroge `/healthz` toutes les 50
 
 ## Déployer
 
-Prérequis sur le poste : Terraform ≥ 1.6, Ansible (ansible-core ≥ 2.16), accès SSH au serveur.
+Prérequis sur le poste : Terraform ≥ 1.6, Ansible (ansible-core ≥ 2.16), `genisoimage` et `xsltproc` (provider libvirt 0.8), accès SSH au serveur.
 
 ```bash
-# 1. VM
+# 1. VM (disques sur /home/libvirt/portfolio : RAID1 SSD, etcd tient mal sur un SSD seul)
 cd infra/terraform
-cp terraform.tfvars.example terraform.tfvars   # clé SSH, URI libvirt, chemin du pool sur zpool1
+cp terraform.tfvars.example terraform.tfvars   # clé SSH, URI libvirt
 terraform init && terraform apply
 
 # 2. Cluster + Argo CD
@@ -59,9 +59,14 @@ ansible-playbook site.yml -e @group_vars/vault.yml --ask-vault-pass
 # 3. Ensuite : git push. Argo CD déploie portfolio, monitoring et cloudflared.
 ```
 
-Côté Cloudflare (Zero Trust > Networks > Tunnels) : créer un tunnel, copier son jeton dans le vault, puis déclarer les routes listées en tête de `k8s/cloudflared/deployment.yaml`. Protéger `ingest.` par une application Cloudflare Access avec un service token (utilisé par le VPS).
+Le vault porte tous les secrets, jamais dans Git : jeton k3s, jeton du tunnel, comptes admin d'Argo CD et de Grafana, service token Cloudflare Access de la sonde, et (optionnel) email + SMTP des alertes. Ansible crée les secrets Kubernetes correspondants ; la config d'Alertmanager n'est rendue que si `alert_email` est défini.
 
-Secret à créer à la main dans `monitoring` : `alertmanager-config` (destinataire des alertes).
+**Cloudflare** (Zero Trust) :
+1. Networks > Tunnels : créer le tunnel, copier son **jeton** (la longue chaîne `eyJ…`, pas l'ID) dans le vault, puis déclarer les routes listées en tête de `k8s/cloudflared/deployment.yaml`. Supprimer tout ancien enregistrement DNS A/CNAME sur ces noms, sinon la route ne s'applique pas.
+2. Access > Service Auth : créer le service token `vps-probe`.
+3. Access > Applications : application self-hosted `ingest.<domaine>`, politique **Service Auth** incluant ce token. Créer la route `ingest.` du tunnel seulement après.
+
+**Sonde externe** (`infra/vps`) : VPS OpenStack (OVHcloud `d2-2`) créé par `infra/vps/terraform` (identifiants via `openrc.sh`, hors Git). SSH par clé uniquement, pare-feu nftables sur la VM (OVHcloud n'accorde pas de security groups sur Ext-Net). Le `.env` du VPS reçoit le service token depuis le vault ; Gatus démarre quand l'email et le SMTP sont renseignés.
 
 ## Développer en local
 
@@ -76,6 +81,5 @@ La page fonctionne aussi ouverte seule : si l'API ne répond pas, elle bascule e
 
 - Domaine `thrallweb.fr` (et l'adresse `florianjeandenans@thrallweb.fr` affichée).
 - Dépôt public `github.com/flo2517/portfolio`, image `ghcr.io/flo2517/portfolio`.
-- `zpool1` monté sur `/zpool1` ; réseau des VM `192.168.150.0/24` libre sur le serveur.
 - Versions à revérifier au moment de l'install : chart `victoria-metrics-k8s-stack`, Argo CD `v3.2.5`, images cloudflared, vmagent, blackbox, Gatus (Renovate les tiendra à jour ensuite).
 - Textes des projets « Le Manager », restic et MooseFS : les passages soulignés en pointillés sont à préciser.
