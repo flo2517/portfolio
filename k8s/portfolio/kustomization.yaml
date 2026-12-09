@@ -11,4 +11,4 @@ resources:
   - networkpolicy.yaml
 images:
   - name: ghcr.io/flo2517/portfolio
-    newTag: dev   # mis à jour par la CI à chaque build (GitOps)
+    newTag: c8cf8d7   # mis à jour par la CI
