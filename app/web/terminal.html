@@ -264,7 +264,7 @@ def('deploy','live : le dernier vrai déploiement de ce site',async()=>{
   for(const s of L.steps){
     if(cancel)return;
     if(s.job!==job){job=s.job;print(`<span class="b">${esc(job)}</span>`)}
-    const name=esc(s.name.replace(/^Run /,'').slice(0,46)).padEnd(46);
+    const name=esc(s.name.replace(/^Run /,'').slice(0,46).padEnd(46));
     const ms=Math.min(2000,Math.max(120,s.seconds*1000/6));
     const l=print(`  <span class="y">●</span> ${name} ${bar(0)}`);
     const m=l.querySelector('.meter i');const t=performance.now();
@@ -273,7 +273,7 @@ def('deploy','live : le dernier vrai déploiement de ce site',async()=>{
   }
   print('<span class="b">argocd</span>');
   print(`  <span class="g">✔</span> ${'sync auto : nouveau tag lu dans Git'.padEnd(46)} <span class="d">rolling update, jamais moins de 3 pods prêts</span>`);
-  if(d.pods_since)print(`  <span class="g">✔</span> ${'pods de la version en ligne démarrés'.padEnd(46)} <span class="g">il y a ${ago(d.pods_since)}</span>`);
+  if(d.rollout_at)print(`  <span class="g">✔</span> ${'rollout de la version en ligne'.padEnd(46)} <span class="g">il y a ${ago(d.rollout_at)}</span>`);
   const tot=(new Date(r.updated_at)-new Date(r.created_at))/1000;
   print(`<span class="g b">Du git push à la prod : CI en ${dur(tot)}, puis Argo CD.</span> Version servie : <span class="p">${esc((d.current_sha||'dev').slice(0,7))}</span>`);
   print('<span class="b">Derniers runs</span>');

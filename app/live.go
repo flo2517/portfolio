@@ -454,9 +454,9 @@ func (a *liveAPI) deploys(ctx context.Context) (any, error) {
 		out["last"] = map[string]any{"run": r, "steps": steps}
 		break
 	}
-	// Côté cluster : quand les pods de la version en ligne ont démarré (sync Argo CD).
-	if t, err := a.vm.scalar(ctx, `min(kube_pod_start_time{namespace="portfolio",pod=~"portfolio-.*"})`); err == nil && t > 0 {
-		out["pods_since"] = time.Unix(int64(t), 0).UTC()
+	// Côté cluster : création du ReplicaSet le plus récent = début du rollout lancé par Argo CD.
+	if t, err := a.vm.scalar(ctx, `max(kube_replicaset_created{namespace="portfolio",replicaset=~"portfolio-.*"})`); err == nil && t > 0 {
+		out["rollout_at"] = time.Unix(int64(t), 0).UTC()
 	}
 	return out, nil
 }
