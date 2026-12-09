@@ -162,34 +162,39 @@ footer code{font-family:"JetBrains Mono",monospace}
 
 <section class="band" id="projets" style="padding-top:0"><div class="wrap">
   <h2>Ce que je fais en production</h2>
-  <p class="lead">Depuis 2022 chez SKINsoft, j'exploite une centaine de serveurs physiques et environ 300 VM pour des hébergements critiques. Les sujets dont je suis le plus fier, chacun avec sa commande à essayer dans le terminal :</p>
+  <p class="lead">Depuis 2022 chez SKINsoft, j'exploite 90 serveurs physiques et 310 VM pour des hébergements critiques. Les sujets dont je suis le plus fier, chacun avec sa commande à essayer dans le terminal :</p>
   <div class="cards">
-    <article class="card"><div class="num">01</div><h3>Cluster Elasticsearch</h3><p>Mise en place et gestion d'un cluster Elasticsearch de production.</p>
-      <ul><li>Dimensionnement, réplication et placement des shards</li><li>Sauvegardes par snapshots et restauration testée</li><li>Montées de version sans interruption, nœud par nœud</li></ul>
+    <article class="card"><div class="num">01</div><h3>Elasticsearch en production</h3><p>Deux clusters à exploiter au quotidien, du plus simple au plus imposant.</p>
+      <ul><li>Le gros : 18 nœuds (3 master, 3 clients, 12 data), 659 millions de documents, 1,25 To sur disque</li><li>Le second : 3 nœuds, 187 millions de documents, 400 Go</li><li>Utilisateurs et rôles, réplicas, snapshots et restauration testée</li><li>Montées de version nœud par nœud, sans interruption</li></ul>
       <div class="tags"><span>Elasticsearch</span><span>KVM</span><span>Ansible</span></div><div class="try"><button type="button" data-cmd="curl es:9200/_cluster/health">$ curl es:9200/_cluster/health</button><small>rejoué</small></div></article>
     <article class="card"><div class="num">02</div><h3>De Nagios à VictoriaMetrics</h3><p>La supervision de tout le parc, et sa modernisation.</p>
-      <ul><li>Checks, alertes et escalades Nagios / Naemon sur ~400 machines</li><li>Passage aux métriques : VictoriaMetrics et Grafana</li><li>Le tableau de bord ci-dessus utilise la même stack</li></ul>
-      <div class="tags"><span>Nagios</span><span>Naemon</span><span>VictoriaMetrics</span><span>Grafana</span></div><div class="try"><button type="button" data-cmd="top">$ top</button><small>live</small></div></article>
-    <article class="card"><div class="num">03</div><h3>Stockage objet MinIO</h3><p>Un cluster MinIO de 4 nœuds × 4 disques en erasure coding.</p>
-      <ul><li>Tolérance à la perte de disques et de nœuds</li><li>Politiques de cycle de vie et de rétention</li><li>Étude de migration vers RustFS</li></ul>
-      <div class="tags"><span>MinIO</span><span>S3</span><span>RustFS</span></div><div class="try"><button type="button" data-cmd="mc admin info">$ mc admin info</button><small>rejoué</small></div></article>
-    <article class="card"><div class="num">04</div><h3>Le Manager</h3><p>L'application interne de gestion du parc, développée à deux.</p>
-      <ul><li><span class="ph" title="À préciser par Florian">Inventaire des serveurs, VM et clients hébergés</span></li><li>Back Symfony, front Vue.js</li></ul>
-      <div class="tags"><span>Symfony</span><span>Vue.js</span><span>PHP</span></div></article>
-    <article class="card"><div class="num">05</div><h3>IA et RAG</h3><p>Mise en service d'un serveur d'inférence et premiers usages internes.</p>
-      <ul><li>Serveur 2× NVIDIA L40S, modèles servis en local</li><li>RAG sur la documentation et les logs d'exploitation</li><li><span class="ph" title="À préciser par Florian">Assistant d'analyse d'incidents</span></li></ul>
-      <div class="tags"><span>LLM</span><span>RAG</span><span>GPU</span></div><div class="try"><button type="button" data-cmd="rag pourquoi es-data-2 est lent ?">$ rag pourquoi es-data-2 est lent ?</button><small>rejoué</small></div></article>
-    <article class="card"><div class="num">06</div><h3>Sauvegardes avec restic</h3><p>Des sauvegardes chiffrées, dédupliquées, et surtout restaurables.</p>
-      <ul><li>Sauvegardes chiffrées et dédupliquées vers MooseFS</li><li>Rétention et purge automatisées</li><li>Tests de restauration réguliers : une sauvegarde non testée n'existe pas</li></ul>
-      <div class="tags"><span>restic</span><span>MooseFS</span><span>Ansible</span></div><div class="try"><button type="button" data-cmd="restic snapshots">$ restic snapshots</button><small>rejoué</small></div></article>
-    <article class="card"><div class="num">07</div><h3>Stockage distribué MooseFS</h3><p>Un système de fichiers distribué pour les données partagées du parc.</p>
-      <ul><li><span class="ph" title="À préciser par Florian">Master, chunkservers et réplication des chunks</span></li><li>Tolérance à la perte d'un serveur de stockage</li></ul>
+      <ul><li>90 serveurs physiques et 310 VM supervisés</li><li>Checks, alertes et escalades Naemon</li><li>Passage aux métriques : VictoriaMetrics et Grafana, la même stack que le tableau de bord ci-dessus</li></ul>
+      <div class="tags"><span>Naemon</span><span>VictoriaMetrics</span><span>Grafana</span></div><div class="try"><button type="button" data-cmd="top">$ top</button><small>live</small></div></article>
+    <article class="card"><div class="num">03</div><h3>Stockage objet : MinIO, bientôt RustFS</h3><p>Le stockage S3 de la plateforme.</p>
+      <ul><li>4 nœuds, près de 200 TiB au total</li><li>Erasure coding : tolère la perte de disques et d'un nœud</li><li>Cycle de vie et rétention des objets</li><li>Migration vers RustFS en préparation</li></ul>
+      <div class="tags"><span>MinIO</span><span>RustFS</span><span>S3</span></div><div class="try"><button type="button" data-cmd="mc admin info">$ mc admin info</button><small>rejoué</small></div></article>
+    <article class="card"><div class="num">04</div><h3>MooseFS</h3><p>Le stockage distribué historique, toujours en service.</p>
+      <ul><li>300 à 400 TiB au total</li><li>Porte les sauvegardes et une partie des données de production</li><li>Réplication des chunks entre serveurs de stockage</li></ul>
       <div class="tags"><span>MooseFS</span><span>stockage distribué</span></div><div class="try"><button type="button" data-cmd="mfscli -SHD">$ mfscli -SHD</button><small>rejoué</small></div></article>
+    <article class="card"><div class="num">05</div><h3>Sauvegardes avec restic</h3><p>Des sauvegardes chiffrées, dédupliquées, et surtout restaurables.</p>
+      <ul><li>Sauvegardes chiffrées et dédupliquées vers MooseFS</li><li>Rétention et purge automatisées</li><li>Tests de restauration automatiques : une sauvegarde non testée n'existe pas</li></ul>
+      <div class="tags"><span>restic</span><span>MooseFS</span><span>Ansible</span></div><div class="try"><button type="button" data-cmd="restic snapshots">$ restic snapshots</button><small>rejoué</small></div></article>
+    <article class="card"><div class="num">06</div><h3>Le Manager</h3><p>L'outil interne qui décrit tout le parc, développé à deux.</p>
+      <ul><li>Source de vérité : serveurs, VM, IP, domaines, clusters, accès</li><li>Génère l'inventaire Ansible et lance les playbooks, sortie en direct dans le navigateur</li><li>Synchronisation avec l'API OVH et tableau de bord des coûts</li><li>Assistant intégré qui répond en s'appuyant sur la documentation interne</li><li>Back Symfony (API JWT), front Vue.js et TypeScript</li></ul>
+      <div class="tags"><span>Symfony</span><span>Vue.js</span><span>TypeScript</span><span>Ansible</span></div></article>
+    <article class="card"><div class="num">07</div><h3>IA et RAG</h3><p>Un serveur d'inférence interne, et une recherche qui comprend notre documentation.</p>
+      <ul><li>Serveur 2× NVIDIA L40S, modèles servis en local avec vLLM</li><li>wiki-rag : recherche hybride (vecteurs bge-m3 + BM25) sur tout le wiki interne, index Qdrant resynchronisé toutes les 15 min</li><li>Branché sur l'assistant du Manager, sur OpenWebUI et en MCP pour les outils de dev</li></ul>
+      <div class="tags"><span>vLLM</span><span>RAG</span><span>Qdrant</span><span>GPU</span></div><div class="try"><button type="button" data-cmd="rag pourquoi es-data-2 est lent ?">$ rag pourquoi es-data-2 est lent ?</button><small>rejoué</small></div></article>
+    <article class="card"><div class="num">08</div><h3>Load balancers haute dispo</h3><p>Le point d'entrée des hébergements, sans point unique de panne.</p>
+      <ul><li>Deux paires actif / passif, en Europe et au Canada, VIP portée par keepalived (VRRP)</li><li>nginx en frontal, certificats Let's Encrypt synchronisés entre les nœuds</li><li>CI avant chaque déploiement : nginx -t, test keepalived, cohérence master / backup</li><li>Config générée depuis le Manager par Ansible, rechargée sans perte de la VIP</li></ul>
+      <div class="tags"><span>keepalived</span><span>VRRP</span><span>nginx</span><span>GitLab CI</span></div></article>
+    <article class="card"><div class="num">09</div><h3>Réseau privé et site à site</h3><p>Relier les sites sans rien exposer.</p>
+      <ul><li>pfSense en haute dispo (CARP), VLAN par usage, PKI interne, proxy Squid, VPN d'accès</li><li>Liaison site à site entre le réseau interne et le vRack OVH, le réseau privé des serveurs dédiés</li><li>Chaque VM reçoit son IP et son VLAN vRack automatiquement à sa création (Ansible + API OVH)</li></ul>
+      <div class="tags"><span>pfSense</span><span>vRack OVH</span><span>VLAN</span><span>VPN</span></div></article>
   </div>
   <div class="more">
-    <div><b>Parc de virtualisation</b><span>100 serveurs, ~300 VM KVM / libvirt sur Debian, déployés avec Ansible. Même outillage que ce site : <code>virsh list</code>.</span></div>
+    <div><b>Parc de virtualisation</b><span>90 serveurs et 310 VM KVM / libvirt sur Debian, déployés avec Ansible. Même outillage que ce site : <code>virsh list</code>.</span></div>
     <div><b>Mini-datacenter</b><span>Conçu de A à Z : baie, onduleur, serveurs, réseau.</span></div>
-    <div><b>Réseau haute dispo</b><span>pfSense HA (CARP), VLAN, PKI interne, Squid, VPN.</span></div>
     <div><b>Kubernetes pour la CI</b><span>Cluster piloté par Argo CD qui exécute les tests e2e.</span></div>
     <div><b>ISO 27001</b><span>Preuves de patch (Wazuh, Ansible), DLP, gestion des changements.</span></div>
   </div>

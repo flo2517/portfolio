@@ -98,17 +98,17 @@ async function typeLines(lines,delay=40){for(const l of lines){if(cancel)return;
 
 /* ---- Contenu (tiré du CV d'oct. 2026) ---- */
 const projets=[
- {id:'cluster-elasticsearch',titre:'Cluster Elasticsearch',stack:'Elasticsearch · KVM · Ansible',desc:'Mise en place et gestion d\'un cluster Elasticsearch en production : réplication, sauvegardes, tolérance aux pannes.',demo:'curl es:9200/_cluster/health'},
- {id:'minio',titre:'Stockage objet MinIO',stack:'MinIO · RustFS',desc:'Cluster objet MinIO de 4 nœuds × 4 disques, migration vers RustFS à l\'étude.',demo:'mc admin info'},
- {id:'moosefs',titre:'Stockage distribué MooseFS',stack:'MooseFS · Debian',desc:'Système de fichiers distribué MooseFS : réplication des chunks entre serveurs, tolérance à la perte d\'un nœud.',demo:'mfscli -SHD'},
- {id:'backups-restic',titre:'Sauvegardes avec restic',stack:'restic · MooseFS · Ansible',desc:'Sauvegardes chiffrées et dédupliquées avec restic vers MooseFS, politiques de rétention et tests de restauration.',demo:'restic snapshots'},
- {id:'monitoring-naemon',titre:'Supervision Nagios / Naemon',stack:'Naemon · Nagios · Ansible',desc:'Supervision des 100 serveurs et environ 300 VM : checks, alertes et escalades.',demo:''},
- {id:'victoriametrics',titre:'Métriques avec VictoriaMetrics',stack:'VictoriaMetrics · Grafana',desc:'Collecte et stockage des métriques du parc, tableaux de bord Grafana.',demo:'top'},
- {id:'manager',titre:'Le Manager',stack:'Symfony · Vue.js',desc:'Application interne de gestion du parc, développée à deux.',demo:''},
- {id:'ia-rag',titre:'IA et RAG',stack:'2× NVIDIA L40S · RAG · analyse de logs',desc:'Mise en service d\'un serveur d\'inférence, RAG et outils d\'analyse de logs assistés par IA.',demo:'rag pourquoi es-data-2 est lent ?'},
- {id:'parc-kvm',titre:'Parc de virtualisation',stack:'KVM · libvirt · Debian · Ansible',desc:'Exploitation de 100 serveurs physiques et environ 300 VM pour des hébergements critiques. Déploiements orchestrés avec Ansible.',demo:'virsh list'},
+ {id:'elasticsearch',titre:'Elasticsearch en production',stack:'Elasticsearch · KVM · Ansible',desc:'Deux clusters : 18 nœuds (3 master, 3 clients, 12 data), 659 millions de documents et 1,25 To ; et 3 nœuds, 187 millions de documents, 400 Go. Utilisateurs, réplicas, snapshots, montées de version sans coupure.',demo:'curl es:9200/_cluster/health'},
+ {id:'supervision',titre:'De Nagios à VictoriaMetrics',stack:'Naemon · VictoriaMetrics · Grafana',desc:'Supervision de 90 serveurs physiques et 310 VM : checks, alertes, escalades, puis passage aux métriques.',demo:'top'},
+ {id:'stockage-objet',titre:'MinIO, bientôt RustFS',stack:'MinIO · RustFS · S3',desc:'4 nœuds, près de 200 TiB en erasure coding. Migration vers RustFS en préparation.',demo:'mc admin info'},
+ {id:'moosefs',titre:'MooseFS',stack:'MooseFS · Debian',desc:'Stockage distribué historique de 300 à 400 TiB, toujours en service pour les sauvegardes et une partie des données.',demo:'mfscli -SHD'},
+ {id:'restic',titre:'Sauvegardes avec restic',stack:'restic · MooseFS · Ansible',desc:'Sauvegardes chiffrées et dédupliquées vers MooseFS, rétention automatisée, tests de restauration automatiques.',demo:'restic snapshots'},
+ {id:'manager',titre:'Le Manager',stack:'Symfony · Vue.js · TypeScript',desc:'Outil interne développé à deux : source de vérité du parc (serveurs, VM, IP, domaines, accès), inventaire Ansible et lancement des playbooks, synchro OVH et coûts, assistant appuyé sur la doc interne.',demo:''},
+ {id:'ia-rag',titre:'IA et RAG',stack:'2× NVIDIA L40S · vLLM · Qdrant',desc:'Serveur d\'inférence interne, et wiki-rag : recherche hybride (bge-m3 + BM25) sur le wiki interne, branchée sur le Manager, OpenWebUI et MCP.',demo:'rag pourquoi es-data-2 est lent ?'},
+ {id:'loadbalancers',titre:'Load balancers haute dispo',stack:'keepalived · VRRP · nginx · GitLab CI',desc:'Deux paires actif / passif (Europe, Canada) avec VIP flottante, certificats synchronisés, config validée en CI et générée depuis le Manager.',demo:''},
+ {id:'reseau',titre:'Réseau privé et site à site',stack:'pfSense HA · vRack OVH · VLAN · PKI · VPN',desc:'pfSense en haute dispo, VLAN, PKI interne, proxy et VPN ; liaison site à site avec le vRack OVH, IP et VLAN posés automatiquement à la création des VM.',demo:''},
+ {id:'parc-kvm',titre:'Parc de virtualisation',stack:'KVM · libvirt · Debian · Ansible',desc:'90 serveurs physiques et 310 VM pour des hébergements critiques, déployés avec Ansible.',demo:'virsh list'},
  {id:'mini-datacenter',titre:'Mini-datacenter interne',stack:'Baie · onduleur · serveurs · réseau',desc:'Conception de A à Z d\'un mini-datacenter interne : baie, onduleur, serveurs et réseau.',demo:''},
- {id:'reseau-ha',titre:'Réseau haute dispo',stack:'pfSense HA · VLAN · PKI · Squid · VPN',desc:'pfSense en haute disponibilité, segmentation par VLAN, PKI interne, proxy filtrant et accès VPN.',demo:''},
  {id:'k8s-argocd',titre:'Kubernetes pour la CI',stack:'Kubernetes · Argo CD · Docker',desc:'Cluster Kubernetes piloté par Argo CD qui fait tourner les tests e2e automatisés de la CI.',demo:'kubectl get pods -A'},
  {id:'iso-27001',titre:'Conformité ISO 27001',stack:'Wazuh · Ansible · Jira · Intune · Defender',desc:'Preuves de patch (Wazuh, Ansible), DLP, gestion des changements dans Jira, parc Mac géré avec Intune et Defender.',demo:''}
 ];
@@ -116,12 +116,12 @@ const skills=[
  ['Systèmes et cloud',['Linux (Debian)','KVM / libvirt','Docker','Kubernetes','Argo CD','AWS']],
  ['Automatisation, IaC',['Ansible','Terraform','Python','Bash','Go','Git']],
  ['Stockage et données',['MinIO','RustFS','MooseFS','restic','Elasticsearch']],
- ['Réseau',['pfSense HA','VLAN','PKI interne','Squid','VPN']],
+ ['Réseau',['pfSense HA','vRack OVH','keepalived / VRRP','nginx','VLAN','PKI interne','VPN']],
  ['Observabilité, sécu',['Naemon','Grafana','VictoriaMetrics','Wazuh','ISO 27001']],
  ['Postes et dev',['Intune (macOS)','Defender','PHP / Symfony','Vue.js']]
 ];
 const carriere=[
- ['a1f3c2e','juil. 2022 → auj.','Administrateur système et réseau','SKINsoft, Besançon','Dont 2 ans d\'apprentissage. Hébergement critique : 100 serveurs, ~300 VM, stockage distribué, réseau HA, ISO 27001.'],
+ ['a1f3c2e','juil. 2022 → auj.','Administrateur système et réseau','SKINsoft, Besançon','Dont 2 ans d\'apprentissage. Hébergement critique : 90 serveurs, 310 VM, stockage distribué, réseau HA, ISO 27001.'],
  ['7be91d4','sept. 2022 → août 2024','Master Informatique, parcours ISL (alternance)','Université de Franche-Comté','UFR ST, Besançon'],
  ['5d20b7f','avr. → juin 2022','Stage développeur web PHP','SKINsoft, Besançon','Bundle Symfony 5 mis en production.'],
  ['3c0d8aa','sept. 2019 → juin 2022','Licence Informatique','Université de Franche-Comté','UFR ST, Besançon'],
@@ -141,7 +141,7 @@ def('help','liste des commandes',()=>{
 });
 def('whoami','qui je suis',()=>{
   print(`<span class="b">Florian Jeandenans</span>, ingénieur systèmes et SRE.`);
-  print('Master en informatique, 4 ans de production sur 100 serveurs et environ 300 VM : Linux, stockage distribué, réseau HA et automatisation (Ansible, Terraform).');
+  print('Master en informatique, 4 ans de production sur 90 serveurs et 310 VM : Linux, stockage distribué, réseau HA et automatisation (Ansible, Terraform).');
   print('Je vise un poste d\'ingénieur système ou de SRE.');
   print(`<span class="d">Secteur Genève, Haute-Savoie · permis B, véhiculé · anglais TOEIC 800/990</span>`);
   print('<span class="d">Voir aussi : neofetch, git log, projets, skills, atouts</span>');
@@ -150,7 +150,7 @@ def('neofetch','fiche système',()=>{
   const art=['     ___     ','    (.. |    ','    (<> |    ','   / __  \\   ','  ( /  \\ /|  ',' _/\\ __)/_)  ',' \\/-____\\/   ','             '];
   const info=[`<span class="c b">florian</span>@<span class="c b">portfolio</span>`,'<span class="d">-----------------</span>',
     `<span class="p">OS</span>: Ingénieur systèmes &amp; SRE`,`<span class="p">Uptime</span>: en production depuis juil. 2022`,
-    `<span class="p">Fleet</span>: 100 serveurs, ~300 VM`,`<span class="p">Shell</span>: bash, Python, Go`,
+    `<span class="p">Fleet</span>: 90 serveurs, 310 VM`,`<span class="p">Shell</span>: bash, Python, Go`,
     `<span class="p">Packages</span>: ${projets.length} projets, ${skills.reduce((a,s)=>a+s[1].length,0)} outils`,`<span class="p">Locale</span>: fr_FR (natif), en (TOEIC 800)`];
   for(let i=0;i<Math.max(art.length,info.length);i++) print(`<span class="g">${esc(art[i]||'             ')}</span>  ${info[i]||''}`);
 });
@@ -167,7 +167,7 @@ def('cd','changer de dossier',args=>{
 },true);
 def('cat','afficher un fichier ou un projet',args=>{
   let t=(args[0]||'').replace(/\/$/,'');
-  if(!t){print('usage : cat &lt;fichier&gt;  (ex. cat projets/stockage-distribue)','d');return}
+  if(!t){print('usage : cat &lt;fichier&gt;  (ex. cat projets/moosefs)','d');return}
   if(cwd==='~/projets'&&!t.startsWith('projets/'))t='projets/'+t;
   if(fichiers[t]){run(fichiers[t]);return}
   const p=projets.find(p=>'projets/'+p.id===t);
@@ -226,12 +226,12 @@ def('restic','rejoué : restic snapshots',args=>{
 def('mfscli','rejoué : état du cluster MooseFS',args=>{
   print('<span class="b">chunkserver       chunks     espace utilisé    état</span>');
   ['mfs-cs1','mfs-cs2','mfs-cs3','mfs-cs4'].forEach((n,i)=>print(`${n.padEnd(18)}${String(412000+i*3117).padEnd(11)}${(61+i*2)} %              <span class="g">OK</span>`));
-  print('Objectif de réplication : 2 copies · chunks sous-répliqués : <span class="g">0</span>');print(REPLAY);
+  print('Objectif de réplication : 2 copies · chunks sous-répliqués : <span class="g">0</span> · capacité totale de l\'ordre de 350 TiB');print(REPLAY);
 });
 def('mc','rejoué : état du cluster MinIO',args=>{
   if(args.join(' ')!=='admin info'){print('essayez : mc admin info','d');return}
   for(let n=1;n<=4;n++){print(`<span class="g">●</span> minio-${n}.lan:9000`);print(`   Uptime: 212 jours · Drives: <span class="g">4/4 OK</span> · Network: 4/4 OK`)}
-  print('<span class="b">16 disques en ligne, 0 hors ligne.</span> Erasure coding EC:4');print(REPLAY);
+  print('<span class="b">16 disques en ligne, 0 hors ligne.</span> Erasure coding · près de 200 TiB');print(REPLAY);
 });
 def('nvidia-smi','rejoué : GPU du serveur d\'inférence',()=>{
   print('<span class="b">GPU  Nom                  Temp  Conso       Mémoire          Util</span>');
@@ -320,7 +320,7 @@ def('virsh','live : les VM KVM qui portent ce cluster',async args=>{
   print(`<span class="b"> Id   ${'Nom'.padEnd(9)}${'État'.padEnd(23)}vCPU   ${'RAM'.padEnd(9)}${'Uptime'.padEnd(9)}Noyau</span>`);
   d.vms.forEach((v,i)=>print(` ${String(i+1).padEnd(4)} ${esc(v.name).padEnd(9)}<span class="g">${"en cours d'exécution".padEnd(23)}</span>${String(v.vcpu).padEnd(7)}${gib(v.mem_bytes).padEnd(9)}${dur(v.uptime_s).padEnd(9)}${esc(v.kernel)}`));
   print(`<span class="d">${esc(d.host)} · VM créées par Terraform (provider libvirt), disques qcow2 sur RAID1 SSD</span>`);
-  print('<span class="d">Au travail, même outillage sur 100 hyperviseurs et environ 300 VM.</span>');
+  print('<span class="d">Au travail, même outillage sur 90 serveurs et 310 VM.</span>');
 });
 def('probe','live : le site vu de l\'extérieur (sonde sur un VPS)',async()=>{
   const d=await live('probe');
@@ -368,7 +368,7 @@ def('curl','live : curl sur ce site (Elasticsearch : rejoué)',async args=>{
   const a=args.join(' ');
   if(a.includes('_cluster/health')){
     const sh=Math.floor(380+Math.random()*20);
-    print(`{\n  "cluster_name" : "es-prod",\n  "status" : "<span class="g">green</span>",\n  "number_of_nodes" : 5,\n  "number_of_data_nodes" : 3,\n  "active_primary_shards" : ${sh},\n  "active_shards" : ${sh*2},\n  "unassigned_shards" : 0,\n  "active_shards_percent_as_number" : 100.0\n}`);
+    print(`{\n  "cluster_name" : "es-prod",\n  "status" : "<span class="g">green</span>",\n  "number_of_nodes" : 18,\n  "number_of_data_nodes" : 12,\n  "active_primary_shards" : ${sh},\n  "active_shards" : ${sh*2},\n  "unassigned_shards" : 0,\n  "active_shards_percent_as_number" : 100.0\n}`);
     print(REPLAY);return;
   }
   const m=a.match(/(\/(?:healthz|readyz|metrics|api\/status|api\/live\/\w+))/);
