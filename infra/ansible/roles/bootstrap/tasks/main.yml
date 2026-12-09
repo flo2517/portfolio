@@ -1,7 +1,7 @@
 # Seul bootstrap manuel du cluster : ensuite, tout passe par Git et Argo CD.
 - name: Namespaces
   ansible.builtin.shell: k3s kubectl create namespace {{ item }} --dry-run=client -o yaml | k3s kubectl apply -f -
-  loop: [argocd, cloudflared]
+  loop: [argocd, cloudflared, monitoring]
   changed_when: false
 
 - name: Installer Argo CD {{ argocd_version }}
@@ -14,6 +14,14 @@
   ansible.builtin.shell: |
     k3s kubectl -n cloudflared create secret generic cloudflared-token \
       --from-literal=token='{{ cloudflared_tunnel_token }}' --dry-run=client -o yaml | k3s kubectl apply -f -
+  no_log: true
+  changed_when: false
+
+- name: Compte admin de Grafana (jamais dans Git)
+  ansible.builtin.shell: |
+    k3s kubectl -n monitoring create secret generic grafana-admin \
+      --from-literal=admin-user=admin --from-literal=admin-password='{{ grafana_admin_password }}' \
+      --dry-run=client -o yaml | k3s kubectl apply -f -
   no_log: true
   changed_when: false
 

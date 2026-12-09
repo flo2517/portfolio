@@ -25,6 +25,8 @@ spec:
             configSecret: alertmanager-config   # créé hors Git (destinataire des alertes)
         grafana:
           enabled: true
+          # Compte admin lu depuis un secret créé par Ansible (sinon admin/admin, public via le tunnel)
+          admin: { existingSecret: grafana-admin, userKey: admin-user, passwordKey: admin-password }
           grafana.ini:
             auth.anonymous: { enabled: true, org_role: Viewer }   # tableaux publics en lecture seule
             users: { allow_sign_up: false }
