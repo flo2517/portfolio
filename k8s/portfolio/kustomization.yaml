@@ -12,4 +12,4 @@ resources:
   - networkpolicy.yaml
 images:
   - name: ghcr.io/flo2517/portfolio
-    newTag: 76c515b   # mis à jour par la CI
+    newTag: 12299ea   # mis à jour par la CI
