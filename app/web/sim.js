@@ -1,13 +1,8 @@
-// Langue : ?lang=fr|en (mémorisé), sinon le choix déjà mémorisé, sinon la première langue du navigateur
-// parmi fr et en, anglais par défaut. Stockée dans localStorage : pas de cookie.
+// Langue de la page, posée par le serveur (/ en français, /en/ en anglais) ; L(fr, en) pour les textes dynamiques.
 (()=>{
-  const ok=x=>x==='fr'||x==='en';
-  let l=null;
-  try{const q=new URLSearchParams(location.search).get('lang');if(ok(q)){localStorage.setItem('lang',q);const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u.pathname+u.search+u.hash)}l=localStorage.getItem('lang')}catch(e){}
-  if(!ok(l))l=(navigator.languages||[navigator.language||'']).map(x=>String(x).slice(0,2).toLowerCase()).find(ok)||'en';
+  const l=document.documentElement.lang==='en'?'en':'fr';
   window.LANG=l;window.LOC=l==='en'?'en-GB':'fr-FR';
   window.L=(fr,en)=>l==='en'?en:fr;
-  document.documentElement.lang=l;
   // Messages renvoyés par l'API (en français côté serveur)
   const M={
     "doucement : un incident à la fois par visiteur":"easy: one incident at a time per visitor",
@@ -21,12 +16,11 @@
     "le cluster est déjà en train de se réparer, réessayez dans quelques secondes":"the cluster is already healing itself, try again in a few seconds"
   };
   window.tmsg=m=>l==='en'&&M[m]||m;
-  // Textes statiques : data-en remplace le contenu, data-en-<attribut> remplace l'attribut
-  if(l==='en')for(const e of document.querySelectorAll('*')){
-    if(e.hasAttribute('data-en'))e.innerHTML=e.getAttribute('data-en');
-    for(const a of [...e.attributes])if(a.name.startsWith('data-en-'))e.setAttribute(a.name.slice(8),a.value);
+  // Sélecteur FR / EN : le choix est mémorisé, la redirection se fait au chargement (script en tête de page)
+  for(const a of document.querySelectorAll('[data-setlang]')){
+    if(a.dataset.setlang===l)a.setAttribute('aria-current','true');
+    a.addEventListener('click',()=>{try{localStorage.setItem('lang',a.dataset.setlang)}catch(e){}});
   }
-  for(const a of document.querySelectorAll('.lang a'))if(a.lang===l)a.setAttribute('aria-current','true');
 })();
 // Jeton visiteur : 8 caractères aléatoires, propres à cet onglet, envoyés au site pour que le flux de logs
 // puisse surligner VOS requêtes. Ni cookie, ni IP, ni empreinte : il disparaît en fermant l'onglet.

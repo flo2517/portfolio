@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://thrallweb.fr/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thrallweb.fr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thrallweb.fr/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thrallweb.fr/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://thrallweb.fr/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thrallweb.fr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thrallweb.fr/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thrallweb.fr/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://thrallweb.fr/terminal.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thrallweb.fr/terminal.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thrallweb.fr/en/terminal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thrallweb.fr/terminal.html"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://thrallweb.fr/en/terminal.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thrallweb.fr/terminal.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thrallweb.fr/en/terminal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thrallweb.fr/terminal.html"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+</urlset>

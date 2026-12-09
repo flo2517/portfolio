@@ -169,7 +169,8 @@ func clientIP(r *http.Request) string {
 	return strings.Split(r.RemoteAddr, ":")[0]
 }
 
-// pages sert les pages HTML avec le script versionné (sim.js?v=<sha>) et sans cache :
+// pages sert les pages HTML : / et /terminal.html en français, /en/ et /en/terminal.html en
+// anglais (rendues par localize), avec le script versionné (sim.js?v=<sha>) et sans cache :
 // Cloudflare garde les .js plusieurs heures, une nouvelle version doit changer d'URL.
 func pages(static fs.FS, sha string, next http.Handler) http.Handler {
 	rendered := map[string][]byte{}
@@ -178,16 +179,24 @@ func pages(static fs.FS, sha string, next http.Handler) http.Handler {
 		if err != nil {
 			continue
 		}
-		rendered["/"+f] = []byte(strings.ReplaceAll(string(b), `src="sim.js"`, `src="sim.js?v=`+sha+`"`))
+		src := strings.ReplaceAll(string(b), `src="sim.js"`, `src="/sim.js?v=`+sha+`"`)
+		rendered["/"+f] = []byte(localize(src, "fr"))
+		rendered["/en/"+f] = []byte(localize(src, "en"))
 	}
 	rendered["/"] = rendered["/index.html"]
+	rendered["/en/"] = rendered["/en/index.html"]
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/en" {
+			http.Redirect(w, r, "/en/", http.StatusMovedPermanently)
+			return
+		}
 		b, ok := rendered[r.URL.Path]
 		if !ok || b == nil {
 			next.ServeHTTP(w, r)
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Language", map[bool]string{true: "en", false: "fr"}[strings.HasPrefix(r.URL.Path, "/en/")])
 		w.Header().Set("Cache-Control", "no-cache")
 		w.Write(b)
 	})

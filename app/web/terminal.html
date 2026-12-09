@@ -3,7 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-en="Florian Jeandenans · terminal">Florian Jeandenans · terminal</title>
+<title data-en="Terminal · Florian Jeandenans, systems engineer and SRE">Terminal · Florian Jeandenans, ingénieur systèmes et SRE</title>
+<meta name="description" content="Le portfolio de Florian Jeandenans, ingénieur systèmes et SRE, sous forme de shell : commandes live sur son cluster Kubernetes et démos de son travail en production." data-en-content="Florian Jeandenans&#x27;s portfolio as a shell: live commands on his Kubernetes cluster and demos of his production work as a systems engineer and SRE.">
+<link rel="canonical" href="https://thrallweb.fr/terminal.html" data-en-href="https://thrallweb.fr/en/terminal.html">
+<link rel="alternate" hreflang="fr" href="https://thrallweb.fr/terminal.html">
+<link rel="alternate" hreflang="en" href="https://thrallweb.fr/en/terminal.html">
+<link rel="alternate" hreflang="x-default" href="https://thrallweb.fr/terminal.html">
+<meta name="author" content="Florian Jeandenans">
+<meta name="theme-color" content="#1240e0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Florian Jeandenans">
+<meta property="og:title" content="Terminal · Florian Jeandenans, ingénieur systèmes et SRE" data-en-content="Terminal · Florian Jeandenans, systems engineer and SRE">
+<meta property="og:description" content="Le portfolio de Florian Jeandenans, ingénieur systèmes et SRE, sous forme de shell : commandes live sur son cluster Kubernetes et démos de son travail en production." data-en-content="Florian Jeandenans&#x27;s portfolio as a shell: live commands on his Kubernetes cluster and demos of his production work as a systems engineer and SRE.">
+<meta property="og:url" content="https://thrallweb.fr/terminal.html" data-en-content="https://thrallweb.fr/en/terminal.html">
+<meta property="og:locale" content="fr_FR" data-en-content="en_GB">
+<meta property="og:locale:alternate" content="en_GB" data-en-content="fr_FR">
+<meta property="og:image" content="https://thrallweb.fr/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Florian Jeandenans, ingénieur systèmes et SRE : ce site tourne sur mon cluster Kubernetes" data-en-content="Florian Jeandenans, systems engineer and SRE: this site runs on my Kubernetes cluster">
+<meta property="profile:first_name" content="Florian"><meta property="profile:last_name" content="Jeandenans">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* Langue : / en français, /en/ en anglais. Choix mémorisé (localStorage, pas de cookie), sinon langue du navigateur. Les robots restent sur l'URL demandée. */
+(()=>{const ok=x=>x==='fr'||x==='en',page=document.documentElement.lang==='en'?'en':'fr',u=new URL(location.href),q0=u.search;let s=null;
+try{const q=u.searchParams.get('lang');if(ok(q)){localStorage.setItem('lang',q);u.searchParams.delete('lang')}s=localStorage.getItem('lang')}catch(e){}
+const want=ok(s)?s:/bot|crawl|spider|slurp|preview|lighthouse|facebookexternalhit|embedly/i.test(navigator.userAgent)?page:((navigator.languages||[navigator.language||'']).map(x=>String(x).slice(0,2).toLowerCase()).find(ok)||'en');
+if(want!==page&&window===top){const p=u.pathname.replace(/^\/en(\/|$)/,'/');u.pathname=want==='en'?'/en'+p:p;location.replace(u.href)}
+else if(u.search!==q0)history.replaceState(null,'',u.pathname+u.search+u.hash)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -58,7 +84,7 @@ footer{font-size:13px;color:var(--muted);padding:0 max(5vw,16px) 32px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <nav aria-label="Navigation"><b>florian@prod</b><a href="index.html#live" data-en="Live">En direct</a><a href="index.html#archi">Architecture</a><a href="index.html#projets" data-en="Projects">Projets</a><a href="index.html#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="?lang=fr" hreflang="fr" lang="fr">FR</a><a href="?lang=en" hreflang="en" lang="en">EN</a></span></nav>
+  <nav aria-label="Navigation"><b>florian@prod</b><a href="index.html#live" data-en="Live">En direct</a><a href="index.html#archi">Architecture</a><a href="index.html#projets" data-en="Projects">Projets</a><a href="index.html#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="/terminal.html" hreflang="fr" lang="fr" data-setlang="fr">FR</a><a href="/en/terminal.html" hreflang="en" lang="en" data-setlang="en">EN</a></span></nav>
   <h1 data-en="Florian Jeandenans, systems engineer and SRE">Florian Jeandenans, ingénieur systèmes et SRE</h1>
   <p data-en="This terminal runs on my own Kubernetes cluster, and reads it live. Instead of a CV, a machine to explore: type <b>help</b>, or click a command.">Ce terminal tourne sur mon propre cluster Kubernetes, et il le lit en direct. Plutôt qu'un CV, une machine à interroger : tapez <b>help</b>, ou cliquez sur une commande.</p>
 </div></header>
