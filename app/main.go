@@ -99,7 +99,7 @@ func main() {
 	logs := &logsAPI{log: journal, src: src, cfg: cfg, http: inner}
 	load := &loadAPI{cfg: cfg, kube: kube, http: inner, url: env("SERVICE_URL", "http://portfolio."+cfg.Namespace+".svc")}
 	mux := http.NewServeMux()
-	mux.Handle("GET /", cacheStatic(http.FileServerFS(static)))
+	mux.Handle("GET /", pages(static, cfg.GitSHA, cacheStatic(http.FileServerFS(static))))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, _ *http.Request) {
 		if time.Since(started) < 2*time.Second { // laisse le temps au cache de chauffer
@@ -167,6 +167,30 @@ func clientIP(r *http.Request) string {
 		return ip
 	}
 	return strings.Split(r.RemoteAddr, ":")[0]
+}
+
+// pages sert les pages HTML avec le script versionné (sim.js?v=<sha>) et sans cache :
+// Cloudflare garde les .js plusieurs heures, une nouvelle version doit changer d'URL.
+func pages(static fs.FS, sha string, next http.Handler) http.Handler {
+	rendered := map[string][]byte{}
+	for _, f := range []string{"index.html", "terminal.html"} {
+		b, err := fs.ReadFile(static, f)
+		if err != nil {
+			continue
+		}
+		rendered["/"+f] = []byte(strings.ReplaceAll(string(b), `src="sim.js"`, `src="sim.js?v=`+sha+`"`))
+	}
+	rendered["/"] = rendered["/index.html"]
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, ok := rendered[r.URL.Path]
+		if !ok || b == nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Write(b)
+	})
 }
 
 func cacheStatic(h http.Handler) http.Handler {

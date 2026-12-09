@@ -446,7 +446,7 @@ async function pollLogs(){
     $('logrows').innerHTML=es.slice(-60).reverse().map(e=>{
       const t=new Date(e.t).toLocaleTimeString('fr-FR');
       const org=e.load?'cluster':`${esc(e.cc||'??')}${e.colo?' · '+esc(e.colo):''}`;
-      return `<tr class="${e.v&&e.v===me?'me':''}${e.load?' load':''}"><td>${t}${e.v&&e.v===me?'<span class="you">vous</span>':''}</td><td>${org}</td><td>${esc(e.m)} ${esc(e.p)}${e.load?' <span title="générateur de charge">(charge)</span>':''}</td><td class="c${String(e.c)[0]}">${e.c}</td><td>${fr(e.ms,1)} ms</td><td title="${esc(e.pod)}">${esc(e.pod.replace(/^portfolio-/,'').slice(-11))} @ ${esc(e.node)}</td></tr>`}).join('')||'<tr><td colspan="6">aucune requête à afficher</td></tr>';
+      return `<tr class="${e.v&&e.v===me?'me':''}${e.load?' load':''}"><td>${t}${e.v&&e.v===me?'<span class="you">vous</span>':''}</td><td>${org}</td><td>${esc(e.m)} ${esc(e.p)}${e.load?' <span title="générateur de charge">(charge)</span>':''}</td><td class="c${String(e.c)[0]}">${e.c}</td><td>${fr(e.ms,1)} ms</td><td title="${esc(e.pod)}">${esc(e.pod.replace(/^portfolio-/,''))} @ ${esc(e.node)}</td></tr>`}).join('')||'<tr><td colspan="6">aucune requête à afficher</td></tr>';
     $('logstat').textContent=`${d.entries.length} requêtes récentes, lues sur ${d.pods} pod${d.pods>1?'s':''} · dont ${mine} de vous`;
     $('logmode').innerHTML='<span class="badge b-live">live</span>';
   }catch(e){$('logmode').innerHTML='<span class="badge b-demo">indisponible</span>';$('logrows').innerHTML='<tr><td colspan="6">Flux disponible sur thrallweb.fr, quand la page est servie par le cluster.</td></tr>'}
