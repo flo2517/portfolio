@@ -24,10 +24,10 @@
 <meta property="og:image:alt" content="Florian Jeandenans, ingénieur systèmes et SRE : ce site tourne sur mon cluster Kubernetes" data-en-content="Florian Jeandenans, systems engineer and SRE: this site runs on my Kubernetes cluster">
 <meta property="profile:first_name" content="Florian"><meta property="profile:last_name" content="Jeandenans">
 <meta name="twitter:card" content="summary_large_image">
-<script>/* Langue : / en français, /en/ en anglais. Choix mémorisé (localStorage, pas de cookie), sinon langue du navigateur. Les robots restent sur l'URL demandée. */
+<script>/* Langue : / en français, /en/ en anglais. Choix mémorisé par le sélecteur (localStorage, pas de cookie), sinon français dès que le navigateur l'accepte, anglais sinon. ?lang= vaut pour ce lien seulement. Les robots restent sur l'URL demandée. */
 (()=>{const ok=x=>x==='fr'||x==='en',page=document.documentElement.lang==='en'?'en':'fr',u=new URL(location.href),q0=u.search;let s=null;
-try{const q=u.searchParams.get('lang');if(ok(q)){localStorage.setItem('lang',q);u.searchParams.delete('lang')}s=localStorage.getItem('lang')}catch(e){}
-const want=ok(s)?s:/bot|crawl|spider|slurp|preview|lighthouse|facebookexternalhit|embedly/i.test(navigator.userAgent)?page:((navigator.languages||[navigator.language||'']).map(x=>String(x).slice(0,2).toLowerCase()).find(ok)||'en');
+try{s=localStorage.getItem('lang')}catch(e){}const q=u.searchParams.get('lang');if(ok(q)){s=q;u.searchParams.delete('lang')}
+const want=ok(s)?s:/bot|crawl|spider|slurp|preview|lighthouse|facebookexternalhit|embedly/i.test(navigator.userAgent)?page:((navigator.languages||[navigator.language||'']).some(x=>/^fr/i.test(x))?'fr':'en');
 if(want!==page&&window===top){const p=u.pathname.replace(/^\/en(\/|$)/,'/');u.pathname=want==='en'?'/en'+p:p;location.replace(u.href)}
 else if(u.search!==q0)history.replaceState(null,'',u.pathname+u.search+u.hash)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
