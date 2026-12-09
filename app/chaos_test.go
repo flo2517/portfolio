@@ -12,14 +12,14 @@ func TestChaosGuard(t *testing.T) {
 	g := &chaosGuard{cooldown: time.Minute}
 	ctx := context.Background()
 
-	if _, code := g.run(ctx, src, "1.1.1.1"); code != http.StatusAccepted {
+	if _, code := g.run(ctx, src, "1.1.1.1", ""); code != http.StatusAccepted {
 		t.Fatalf("premier chaos : code %d, attendu 202", code)
 	}
-	if _, code := g.run(ctx, src, "1.1.1.1"); code != http.StatusTooManyRequests {
+	if _, code := g.run(ctx, src, "1.1.1.1", ""); code != http.StatusTooManyRequests {
 		t.Fatalf("même visiteur : code %d, attendu 429", code)
 	}
 	g.last = time.Time{} // cooldown global écoulé, mais un pod est encore en réparation
-	if _, code := g.run(ctx, src, "2.2.2.2"); code != http.StatusConflict {
+	if _, code := g.run(ctx, src, "2.2.2.2", ""); code != http.StatusConflict {
 		t.Fatalf("pendant la réparation : code %d, attendu 409", code)
 	}
 }

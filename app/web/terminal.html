@@ -314,7 +314,7 @@ def('echo','',a=>print(esc(a.join(' '))),true);
 let offline=false;
 async function liveApi(path,opt){
   if(!offline){try{const r=await fetch(path,{...opt,signal:AbortSignal.timeout(4000)});if(r.headers.get('content-type')?.includes('json'))return{status:r.status,body:await r.json()}}catch(e){}offline=true}
-  const sim=window.portfolioSim;if(!sim)throw new Error('API injoignable');return path==='/api/status'?{status:200,body:sim.status()}:sim.chaos();
+  const sim=window.portfolioSim;if(!sim)throw new Error('API injoignable');return path==='/api/status'?{status:200,body:sim.status()}:sim.chaos(new URLSearchParams(path.split('?')[1]).get('pod'));
 }
 const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<90?Math.round(s)+'s':s<5400?Math.round(s/60)+'m':s<172800?Math.round(s/3600)+'h':Math.round(s/86400)+'d'};
 def('status','état live du cluster qui sert ce site',async()=>{
@@ -330,7 +330,8 @@ def('status','état live du cluster qui sert ce site',async()=>{
   print(`<span class="d">servi par ${esc(s.served_by.pod)} sur ${esc(s.served_by.node)} · build ${esc((s.deploy.sha||'dev').slice(0,7))}${s.mode==='demo'?' · MODE DÉMO':''}</span>`);
 });
 def('chaos','casser un pod du site (pour de vrai)',async()=>{
-  const r=await liveApi('/api/chaos',{method:'POST'});
+  const {body:cur}=await liveApi('/api/status');
+  const r=await liveApi('/api/chaos?pod='+encodeURIComponent(cur.served_by.pod),{method:'POST'});
   if(r.status!==202){print(esc(r.body.message),'y');return}
   print(`<span class="c">pod/${esc(r.body.victim)} evicted</span> <span class="d">(c'est le pod qui vous répondait)</span>`);
   const t0=Date.now();

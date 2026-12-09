@@ -15,9 +15,9 @@ return (()=>{
         traffic:{rps:2.4+Math.sin(t/40),p95_ms:11+3*Math.sin(t/17),error_rate:0,spark:Array.from({length:30},(_,i)=>2.2+Math.sin((t-(30-i)*60)/400)*1.3+Math.random()*.4)},
         slo:{target:.999,availability:.99962,budget_left:.62,window:'30j'},deploy:{sha:'a1f3c2e',built_at:new Date(Date.now()-2*864e5).toISOString()}};
     },
-    chaos(){
+    chaos(target){
       if(pods.some(p=>p.phase!=='Running'||!p.ready))return{status:409,body:{message:'le cluster est déjà en train de se réparer, réessayez dans quelques secondes'}};
-      const v=pods.find(p=>p.ready);v.phase='Terminating';v.ready=false;v.t=Date.now();
+      const v=pods.find(p=>p.ready&&p.name===target)||pods.find(p=>p.ready);v.phase='Terminating';v.ready=false;v.t=Date.now();
       const n=[...nodes].sort((a,b)=>pods.filter(p=>p.node===a&&p.phase!=='Terminating').length-pods.filter(p=>p.node===b&&p.phase!=='Terminating').length)[0];
       pods.push({name:'portfolio-7c9f6d-'+id(),node:n,phase:'Pending',ready:false,restarts:0,started:new Date().toISOString(),t:Date.now()});
       return{status:202,body:{ok:true,victim:v.name}};

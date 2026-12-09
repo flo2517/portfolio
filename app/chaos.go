@@ -26,7 +26,7 @@ type chaosResult struct {
 	StartedAt time.Time `json:"started_at,omitzero"`
 }
 
-func (g *chaosGuard) run(ctx context.Context, src statusSource, ip string) (chaosResult, int) {
+func (g *chaosGuard) run(ctx context.Context, src statusSource, ip, target string) (chaosResult, int) {
 	g.mu.Lock()
 	if g.perIP == nil {
 		g.perIP = map[string]time.Time{}
@@ -48,7 +48,7 @@ func (g *chaosGuard) run(ctx context.Context, src statusSource, ip string) (chao
 	}
 	g.mu.Unlock()
 
-	victim, err := src.Evict(ctx)
+	victim, err := src.Evict(ctx, target)
 	switch {
 	case errors.Is(err, errHealing):
 		return chaosResult{Message: err.Error()}, http.StatusConflict

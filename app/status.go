@@ -70,7 +70,7 @@ type Served struct {
 
 type statusSource interface {
 	Status(ctx context.Context) (Status, error)
-	Evict(ctx context.Context) (string, error)
+	Evict(ctx context.Context, target string) (string, error)
 }
 
 // ---------- source live : API Kubernetes + VictoriaMetrics ----------
@@ -178,20 +178,27 @@ func finishSLO(s *SLO) {
 	s.BudgetLeft = math.Max(0, math.Min(1, 1-(1-s.Availability)/budget))
 }
 
-func (s *liveSource) Evict(ctx context.Context) (string, error) {
+// Evict évince target, le pod que le visiteur voit comme « celui qui l'a servi »
+// (le POST peut être routé vers un autre pod que le GET /api/status). Sans cible,
+// ou avec un nom inconnu, c'est le pod qui traite la requête qui s'évince lui-même.
+func (s *liveSource) Evict(ctx context.Context, target string) (string, error) {
 	pods, err := s.kube.pods(ctx, s.cfg.Namespace, s.cfg.AppSelector)
 	if err != nil {
 		return "", err
 	}
-	ready, self := 0, false
+	ready, self, found := 0, false, false
 	for _, p := range pods {
 		if p.Ready && p.Phase == "Running" {
 			ready++
 			self = self || p.Name == s.cfg.PodName
+			found = found || p.Name == target
 		}
 	}
 	if ready < len(pods) || ready < 3 || !self {
 		return "", errHealing
+	}
+	if found { // uniquement un pod du site, prêt : jamais un nom arbitraire
+		return target, s.kube.evict(ctx, s.cfg.Namespace, target)
 	}
 	// Le pod qui sert la requête s'évince lui-même : le visiteur casse « son » pod.
 	// La réponse part tout de suite ; le preStop (3 s) puis l'arrêt propre sur SIGTERM
@@ -272,7 +279,7 @@ func (d *demoSource) Status(context.Context) (Status, error) {
 	return st, nil
 }
 
-func (d *demoSource) Evict(context.Context) (string, error) {
+func (d *demoSource) Evict(context.Context, string) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	var idx []int

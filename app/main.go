@@ -2,7 +2,7 @@
 // Sert le site statique, expose /metrics (format Prometheus) et une petite API :
 //
 //	GET  /api/status  état live : nœuds, pods, trafic, latence, SLO, dernier déploiement
-//	POST /api/chaos   évince le pod qui répond, via l'API Eviction (respecte le PodDisruptionBudget)
+//	POST /api/chaos?pod=X   évince le pod X qui a servi le visiteur (sinon celui qui répond), via l'API Eviction (respecte le PodDisruptionBudget)
 //
 // Uniquement la bibliothèque standard : image minuscule, rien à mettre à jour.
 package main
@@ -105,7 +105,7 @@ func main() {
 		writeJSON(w, http.StatusOK, st)
 	})
 	mux.HandleFunc("POST /api/chaos", func(w http.ResponseWriter, r *http.Request) {
-		res, code := chaos.run(r.Context(), src, clientIP(r))
+		res, code := chaos.run(r.Context(), src, clientIP(r), r.URL.Query().Get("pod"))
 		if code == http.StatusAccepted {
 			cache.invalidate()
 		}

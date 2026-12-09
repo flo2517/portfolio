@@ -218,7 +218,7 @@ async function api(path,opt={}){
       throw new Error('pas de JSON');
     }catch(e){simulated=true}
   }
-  const sim=window.portfolioSim;return path==='/api/status'?{status:200,body:sim.status()}:sim.chaos();
+  const sim=window.portfolioSim;return path==='/api/status'?{status:200,body:sim.status()}:sim.chaos(new URLSearchParams(path.split('?')[1]).get('pod'));
 }
 
 /* ---- Rendu ---- */
@@ -291,7 +291,7 @@ async function probe(){
 
 $('chaosBtn').addEventListener('click',async()=>{
   const b=$('chaosBtn');b.disabled=true;
-  const r=await api('/api/chaos',{method:'POST'});
+  const r=await api('/api/chaos'+(prev?.served_by?.pod?'?pod='+encodeURIComponent(prev.served_by.pod):''),{method:'POST'});
   if(r.status===202){
     incident={t0:Date.now(),ok:0,ko:0};
     log(`kubectl evict ${esc(r.body.victim)} : c'est le pod qui vous a servi cette page, éviction acceptée`,'bad');probe();poll();
