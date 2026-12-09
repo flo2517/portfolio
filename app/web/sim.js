@@ -61,3 +61,15 @@ return (()=>{
   };
 })();
 })();
+// Menu fixe : état « collé », barre de progression de lecture, section active
+(()=>{
+  const n=document.querySelector('nav.top');if(!n)return;
+  const bar=n.querySelector('.prog');let raf=0;
+  const upd=()=>{raf=0;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;n.classList.toggle('stuck',y>24);if(bar)bar.style.transform=`scaleX(${h>0?Math.min(1,y/h):0})`};
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd();
+  const links=[...n.querySelectorAll('a[href^="#"]')],secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  if(secs.length&&'IntersectionObserver'in window){
+    const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)for(const a of links){const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on&&n.scrollWidth>n.clientWidth)a.scrollIntoView({block:'nearest',inline:'center'})}},{rootMargin:'-40% 0px -55% 0px'});
+    secs.forEach(s=>io.observe(s));
+  }
+})();
