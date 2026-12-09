@@ -1,0 +1,8 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+packages: [docker.io, docker-compose, git, unattended-upgrades]
+runcmd:
+  - systemctl enable --now docker
+  - git clone --depth 1 ${repo_url} /opt/portfolio
+  - ln -s /opt/portfolio/infra/vps /opt/probe
