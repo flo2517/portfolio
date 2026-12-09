@@ -24,10 +24,6 @@ variable "ssh_public_key" {
   type = string
 }
 
-variable "ssh_allowed_cidr" {
-  description = "Seule source autorisée en SSH (ton IP publique en /32)."
-  type        = string
-}
 
 variable "domain" {
   type    = string

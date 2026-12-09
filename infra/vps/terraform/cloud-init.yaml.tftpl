@@ -1,8 +1,31 @@
 #cloud-config
 package_update: true
 package_upgrade: true
-packages: [docker.io, docker-compose, git, unattended-upgrades]
+packages: [docker.io, docker-compose, git, unattended-upgrades, fail2ban, nftables]
+ssh_pwauth: false
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-portfolio.conf
+    content: |
+      PasswordAuthentication no
+      PermitRootLogin no
+  - path: /etc/nftables.conf
+    content: |
+      #!/usr/sbin/nft -f
+      # Entrée : SSH uniquement. Docker gère ses propres chaînes (forward/nat), non touchées ici.
+      table inet filter
+      flush table inet filter
+      table inet filter {
+        chain input {
+          type filter hook input priority 0; policy drop;
+          iif lo accept
+          ct state established,related accept
+          ct state invalid drop
+          meta l4proto { icmp, ipv6-icmp } accept
+          tcp dport 22 accept
+        }
+      }
 runcmd:
-  - systemctl enable --now docker
+  - systemctl enable --now nftables docker fail2ban
+  - systemctl reload ssh
   - git clone --depth 1 ${repo_url} /opt/portfolio
   - ln -s /opt/portfolio/infra/vps /opt/probe

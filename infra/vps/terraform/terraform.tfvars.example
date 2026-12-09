@@ -1,4 +1,3 @@
 # Copier en terraform.tfvars (ignoré par git).
 ssh_public_key   = "ssh-ed25519 AAAA... portfolio-deploy"
-ssh_allowed_cidr = "203.0.113.10/32"   # ton IP publique
 # flavor = "d2-2"
