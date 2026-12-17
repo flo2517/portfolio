@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Object storage: MinIO, soon RustFS · Case study · Florian Jeandenans">Stockage objet : MinIO, bientôt RustFS · Étude de cas · Florian Jeandenans</title>
+<meta name="description" content="Le stockage S3 de la plateforme : 4 nœuds, près de 200 TiB, et une migration en préparation. Étude de cas : le problème, l&#x27;architecture et le résultat." data-en-content="The platform&#x27;s S3 storage: 4 nodes, close to 200 TiB, and a migration in preparation. Case study: the problem, the architecture and the outcome.">
+<link rel="canonical" href="https://thrallweb.fr/cas/minio.html" data-en-href="https://thrallweb.fr/en/cas/minio.html">
+<link rel="alternate" hreflang="fr" href="https://thrallweb.fr/cas/minio.html">
+<link rel="alternate" hreflang="en" href="https://thrallweb.fr/en/cas/minio.html">
+<link rel="alternate" hreflang="x-default" href="https://thrallweb.fr/cas/minio.html">
+<meta name="author" content="Florian Jeandenans">
+<meta name="theme-color" content="#1240e0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Florian Jeandenans">
+<meta property="og:title" content="Stockage objet : MinIO, bientôt RustFS · Étude de cas · Florian Jeandenans" data-en-content="Object storage: MinIO, soon RustFS · Case study · Florian Jeandenans">
+<meta property="og:description" content="Le stockage S3 de la plateforme : 4 nœuds, près de 200 TiB, et une migration en préparation. Étude de cas : le problème, l&#x27;architecture et le résultat." data-en-content="The platform&#x27;s S3 storage: 4 nodes, close to 200 TiB, and a migration in preparation. Case study: the problem, the architecture and the outcome.">
+<meta property="og:url" content="https://thrallweb.fr/cas/minio.html" data-en-content="https://thrallweb.fr/en/cas/minio.html">
+<meta property="og:locale" content="fr_FR" data-en-content="en_GB">
+<meta property="og:locale:alternate" content="en_GB" data-en-content="fr_FR">
+<meta property="og:image" content="https://thrallweb.fr/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* Langue : / en français, /en/ en anglais. Choix mémorisé par le sélecteur (localStorage, pas de cookie), sinon français dès que le navigateur l'accepte, anglais sinon. ?lang= vaut pour ce lien seulement. Les robots restent sur l'URL demandée. */
+(()=>{const ok=x=>x==='fr'||x==='en',page=document.documentElement.lang==='en'?'en':'fr',u=new URL(location.href),q0=u.search;let s=null;
+try{s=localStorage.getItem('lang')}catch(e){}const q=u.searchParams.get('lang');if(ok(q)){s=q;u.searchParams.delete('lang')}
+const want=ok(s)?s:/bot|crawl|spider|slurp|preview|lighthouse|facebookexternalhit|embedly/i.test(navigator.userAgent)?page:((navigator.languages||[navigator.language||'']).some(x=>/^fr/i.test(x))?'fr':'en');
+if(want!==page&&window===top){const p=u.pathname.replace(/^\/en(\/|$)/,'/');u.pathname=want==='en'?'/en'+p:p;location.replace(u.href)}
+else if(u.search!==q0)history.replaceState(null,'',u.pathname+u.search+u.hash)})();</script>
+<link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/cas/style.css">
+</head>
+<body>
+<header class="band"><div class="wrap"><nav class="top" aria-label="Navigation" data-en-aria-label="Navigation"><a class="home" href="../"><b>florian@prod</b></a><a href="../" data-en="The live site">Le site en direct</a><a href="./" data-en="Case studies">Études de cas</a><a href="../#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="/cas/minio.html" hreflang="fr" lang="fr" data-setlang="fr">FR</a><a href="/en/cas/minio.html" hreflang="en" lang="en" data-setlang="en">EN</a></span></nav>
+<p class="crumb"><a href="./"><span data-en="Case studies">Études de cas</span></a> / <span class="num">03</span></p>
+<h1 data-en="Object storage: MinIO, soon RustFS">Stockage objet : MinIO, bientôt RustFS</h1>
+<p class="lede" data-en="The platform&#x27;s S3 storage: 4 nodes, close to 200 TiB, and a migration in preparation.">Le stockage S3 de la plateforme : 4 nœuds, près de 200 TiB, et une migration en préparation.</p>
+<div class="tags"><span>MinIO</span><span>RustFS</span><span>S3</span></div>
+<p class="demo"><a href="../terminal.html#run=mc%20admin%20info" data-en-href="../terminal.html#run=mc%20admin%20info"><span data-en="See the demo in the terminal">Voir la démo dans le terminal</span> <code>$ mc admin info</code></a></p>
+</div></header>
+<main class="band"><div class="wrap case">
+<aside class="todo" role="note"><b>Brouillon</b> : les blocs en pointillés sont à compléter. Ils sont invisibles sur le site tant que l'URL ne contient pas <code>?brouillon</code>.</aside>
+<section class="blk"><span class="k">01</span><h2 data-en="The problem">Le problème</h2><p data-en="Applications need self-hosted, S3-compatible object storage that keeps serving when a disk, or even a whole server, fails.">Les applications ont besoin d'un stockage objet compatible S3, auto-hébergé, qui continue de servir quand un disque, voire un serveur entier, tombe.</p></section>
+<section class="blk"><span class="k">02</span><h2 data-en="The architecture">L'architecture</h2><div class="panel"><div class="pbar"><span>minio.txt</span></div><pre class="diag" role="img" aria-label="Schéma : Stockage objet : MinIO, bientôt RustFS" data-en-aria-label="Diagram: Object storage: MinIO, soon RustFS" data-en="                 applications (S3 API)
+                          │
+        ┌─────────┬───────┴───────┬─────────┐
+     minio-1   minio-2         minio-3   minio-4
+        └─────────┴── erasure coding ─┴─────────┘
+              data + parity spread across the 4 nodes
+                     close to 200 TiB in total">                 applications (API S3)
+                          │
+        ┌─────────┬───────┴───────┬─────────┐
+     minio-1   minio-2         minio-3   minio-4
+        └─────────┴── erasure coding ─┴─────────┘
+              données + parité réparties sur les 4 nœuds
+                     près de 200 TiB au total</pre></div></section>
+<section class="blk"><span class="k">03</span><h2 data-en="What I did">Ce que j'ai fait</h2><ol class="steps"><li data-en="&lt;b&gt;Erasure coding.&lt;/b&gt; Data and parity are spread across the 4 nodes: the cluster survives losing disks and a whole node."><b>Erasure coding.</b> Les données et la parité sont réparties sur les 4 nœuds : le cluster tolère la perte de disques et d'un nœud entier.</li><li data-en="&lt;b&gt;Object lifecycle.&lt;/b&gt; Retention and expiry rules, so storage does not grow forever."><b>Cycle de vie des objets.</b> Règles de rétention et d'expiration, pour que le stockage ne grossisse pas sans fin.</li><li data-en="&lt;b&gt;Prepare what&#x27;s next.&lt;/b&gt; Migration to RustFS in preparation."><b>Préparer la suite.</b> Migration vers RustFS en préparation.</li></ol></section>
+<section class="blk"><span class="k">04</span><h2 data-en="The outcome">Le résultat</h2><ul class="res"><li data-en="Close to 200 TiB served over S3 by 4 nodes, with no single point of failure.">Près de 200 TiB servis en S3 par 4 nœuds, sans point unique de panne.</li></ul><div class="todo"><b>À compléter par Florian</b><ul><li>Mon rôle exact : conçu et monté par moi, ou repris ?</li><li>Schéma d'erasure coding (EC:?) et nombre de disques</li><li>Nombre d'objets, débit typique</li><li>Pourquoi RustFS (une phrase) et où en est la migration</li><li>Une panne de disque ou de nœud réellement encaissée (facultatif)</li></ul></div></section>
+<nav class="pn" aria-label="Autres études de cas" data-en-aria-label="Other case studies"><a href="supervision.html" rel="prev"><small><span data-en="← Previous">← Précédent</span></small><span data-en="From Nagios to VictoriaMetrics">De Nagios à VictoriaMetrics</span></a><a class="nx" href="moosefs.html" rel="next"><small><span data-en="Next →">Suivant →</span></small><span>MooseFS</span></a></nav>
+</div></main>
+<footer><div class="wrap"><span data-en="Florian Jeandenans, systems engineer and SRE. I&#x27;m looking for a role in the Geneva and Haute-Savoie area:">Florian Jeandenans, ingénieur systèmes et SRE. Je cherche un poste secteur Genève et Haute-Savoie :</span> <a href="mailto:florianjeandenans@thrallweb.fr">florianjeandenans@thrallweb.fr</a> · <a href="https://www.linkedin.com/in/florian-jeandenans-a22a30205" rel="noopener">LinkedIn</a> · <a href="https://github.com/flo2517" rel="noopener">GitHub</a></div></footer>
+<script>/* ?brouillon : affiche les emplacements à compléter (chiffres, précisions), cachés sinon. */
+(()=>{const h=document.documentElement;if(new URLSearchParams(location.search).has('brouillon'))h.classList.add('draft');
+for(const x of document.querySelectorAll('.lang a'))if(x.dataset.setlang===h.lang)x.setAttribute('aria-current','true');
+for(const x of document.querySelectorAll('.lang a'))x.addEventListener('click',()=>{try{localStorage.setItem('lang',x.dataset.setlang)}catch(e){}});})();</script>
+</body>
+</html>

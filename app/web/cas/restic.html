@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Backups with restic · Case study · Florian Jeandenans">Sauvegardes avec restic · Étude de cas · Florian Jeandenans</title>
+<meta name="description" content="Des sauvegardes chiffrées, dédupliquées, et surtout restaurables. Étude de cas : le problème, l&#x27;architecture et le résultat." data-en-content="Encrypted, deduplicated backups that can actually be restored. Case study: the problem, the architecture and the outcome.">
+<link rel="canonical" href="https://thrallweb.fr/cas/restic.html" data-en-href="https://thrallweb.fr/en/cas/restic.html">
+<link rel="alternate" hreflang="fr" href="https://thrallweb.fr/cas/restic.html">
+<link rel="alternate" hreflang="en" href="https://thrallweb.fr/en/cas/restic.html">
+<link rel="alternate" hreflang="x-default" href="https://thrallweb.fr/cas/restic.html">
+<meta name="author" content="Florian Jeandenans">
+<meta name="theme-color" content="#1240e0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Florian Jeandenans">
+<meta property="og:title" content="Sauvegardes avec restic · Étude de cas · Florian Jeandenans" data-en-content="Backups with restic · Case study · Florian Jeandenans">
+<meta property="og:description" content="Des sauvegardes chiffrées, dédupliquées, et surtout restaurables. Étude de cas : le problème, l&#x27;architecture et le résultat." data-en-content="Encrypted, deduplicated backups that can actually be restored. Case study: the problem, the architecture and the outcome.">
+<meta property="og:url" content="https://thrallweb.fr/cas/restic.html" data-en-content="https://thrallweb.fr/en/cas/restic.html">
+<meta property="og:locale" content="fr_FR" data-en-content="en_GB">
+<meta property="og:locale:alternate" content="en_GB" data-en-content="fr_FR">
+<meta property="og:image" content="https://thrallweb.fr/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* Langue : / en français, /en/ en anglais. Choix mémorisé par le sélecteur (localStorage, pas de cookie), sinon français dès que le navigateur l'accepte, anglais sinon. ?lang= vaut pour ce lien seulement. Les robots restent sur l'URL demandée. */
+(()=>{const ok=x=>x==='fr'||x==='en',page=document.documentElement.lang==='en'?'en':'fr',u=new URL(location.href),q0=u.search;let s=null;
+try{s=localStorage.getItem('lang')}catch(e){}const q=u.searchParams.get('lang');if(ok(q)){s=q;u.searchParams.delete('lang')}
+const want=ok(s)?s:/bot|crawl|spider|slurp|preview|lighthouse|facebookexternalhit|embedly/i.test(navigator.userAgent)?page:((navigator.languages||[navigator.language||'']).some(x=>/^fr/i.test(x))?'fr':'en');
+if(want!==page&&window===top){const p=u.pathname.replace(/^\/en(\/|$)/,'/');u.pathname=want==='en'?'/en'+p:p;location.replace(u.href)}
+else if(u.search!==q0)history.replaceState(null,'',u.pathname+u.search+u.hash)})();</script>
+<link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/cas/style.css">
+</head>
+<body>
+<header class="band"><div class="wrap"><nav class="top" aria-label="Navigation" data-en-aria-label="Navigation"><a class="home" href="../"><b>florian@prod</b></a><a href="../" data-en="The live site">Le site en direct</a><a href="./" data-en="Case studies">Études de cas</a><a href="../#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="/cas/restic.html" hreflang="fr" lang="fr" data-setlang="fr">FR</a><a href="/en/cas/restic.html" hreflang="en" lang="en" data-setlang="en">EN</a></span></nav>
+<p class="crumb"><a href="./"><span data-en="Case studies">Études de cas</span></a> / <span class="num">05</span></p>
+<h1 data-en="Backups with restic">Sauvegardes avec restic</h1>
+<p class="lede" data-en="Encrypted, deduplicated backups that can actually be restored.">Des sauvegardes chiffrées, dédupliquées, et surtout restaurables.</p>
+<div class="tags"><span>restic</span><span>MooseFS</span><span>Ansible</span></div>
+<p class="demo"><a href="../terminal.html#run=restic%20snapshots" data-en-href="../terminal.html#run=restic%20snapshots"><span data-en="See the demo in the terminal">Voir la démo dans le terminal</span> <code>$ restic snapshots</code></a></p>
+</div></header>
+<main class="band"><div class="wrap case">
+<aside class="todo" role="note"><b>Brouillon</b> : les blocs en pointillés sont à compléter. Ils sont invisibles sur le site tant que l'URL ne contient pas <code>?brouillon</code>.</aside>
+<section class="blk"><span class="k">01</span><h2 data-en="The problem">Le problème</h2><p data-en="A backup that has never been restored is just a hypothesis. We needed encrypted, space-efficient backups, pruned automatically, and regular proof that we can restore.">Une sauvegarde qui n'a jamais été restaurée n'est qu'une hypothèse. Il fallait des sauvegardes chiffrées, peu coûteuses en place, purgées automatiquement, et la preuve régulière qu'on sait restaurer.</p></section>
+<section class="blk"><span class="k">02</span><h2 data-en="The architecture">L'architecture</h2><div class="panel"><div class="pbar"><span>restic.txt</span></div><pre class="diag" role="img" aria-label="Schéma : Sauvegardes avec restic" data-en-aria-label="Diagram: Backups with restic" data-en="   servers and VMs
+        │  restic backup (encrypted, deduplicated)
+        ▼
+   restic repository on MooseFS
+        │
+        ├── automatic retention and pruning
+        └── automatic restore test">   serveurs et VM
+        │  restic backup (chiffré, dédupliqué)
+        ▼
+   dépôt restic sur MooseFS
+        │
+        ├── rétention et purge automatiques
+        └── test de restauration automatique</pre></div></section>
+<section class="blk"><span class="k">03</span><h2 data-en="What I did">Ce que j'ai fait</h2><ol class="steps"><li data-en="&lt;b&gt;Encrypted and deduplicated.&lt;/b&gt; restic encrypts on the client side and stores identical blocks only once, to &lt;a href=&quot;moosefs.html&quot;&gt;MooseFS&lt;/a&gt;."><b>Chiffré et dédupliqué.</b> restic chiffre côté client et ne stocke qu'une fois les blocs identiques, vers <a href="moosefs.html">MooseFS</a>.</li><li data-en="&lt;b&gt;Automated retention.&lt;/b&gt; Retention policy and pruning with no manual step."><b>Rétention automatisée.</b> Politique de rétention et purge sans intervention.</li><li data-en="&lt;b&gt;Automatically tested restores.&lt;/b&gt; An untested backup doesn&#x27;t exist."><b>Restaurations testées automatiquement.</b> Une sauvegarde non testée n'existe pas.</li></ol></section>
+<section class="blk"><span class="k">04</span><h2 data-en="The outcome">Le résultat</h2><ul class="res"><li data-en="Backups whose restore is checked continuously, not only on the day you need it.">Des sauvegardes dont la restauration est vérifiée en continu, pas seulement le jour où on en a besoin.</li></ul><div class="todo"><b>À compléter par Florian</b><ul><li>Mon rôle exact : mis en place par moi ?</li><li>Nombre de machines sauvegardées et volume total</li><li>Fréquence des sauvegardes et politique de rétention (ex. 7 j / 4 sem / 12 mois)</li><li>Gain de la déduplication (taille brute vs taille stockée)</li><li>Comment le test de restauration est fait, et sa durée</li><li>Ce qu'il y avait avant restic (facultatif)</li></ul></div></section>
+<nav class="pn" aria-label="Autres études de cas" data-en-aria-label="Other case studies"><a href="moosefs.html" rel="prev"><small><span data-en="← Previous">← Précédent</span></small><span>MooseFS</span></a><a class="nx" href="manager.html" rel="next"><small><span data-en="Next →">Suivant →</span></small><span data-en="The Manager">Le Manager</span></a></nav>
+</div></main>
+<footer><div class="wrap"><span data-en="Florian Jeandenans, systems engineer and SRE. I&#x27;m looking for a role in the Geneva and Haute-Savoie area:">Florian Jeandenans, ingénieur systèmes et SRE. Je cherche un poste secteur Genève et Haute-Savoie :</span> <a href="mailto:florianjeandenans@thrallweb.fr">florianjeandenans@thrallweb.fr</a> · <a href="https://www.linkedin.com/in/florian-jeandenans-a22a30205" rel="noopener">LinkedIn</a> · <a href="https://github.com/flo2517" rel="noopener">GitHub</a></div></footer>
+<script>/* ?brouillon : affiche les emplacements à compléter (chiffres, précisions), cachés sinon. */
+(()=>{const h=document.documentElement;if(new URLSearchParams(location.search).has('brouillon'))h.classList.add('draft');
+for(const x of document.querySelectorAll('.lang a'))if(x.dataset.setlang===h.lang)x.setAttribute('aria-current','true');
+for(const x of document.querySelectorAll('.lang a'))x.addEventListener('click',()=>{try{localStorage.setItem('lang',x.dataset.setlang)}catch(e){}});})();</script>
+</body>
+</html>

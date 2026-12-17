@@ -19,7 +19,11 @@ import (
 
 // htmlPages : les pages du site. Chacune est servie en français (/x) et en anglais (/en/x),
 // et entre d'elle-même dans le sitemap. index.html est servie sur / et /en/.
-var htmlPages = []string{"index.html", "terminal.html"}
+var htmlPages = []string{
+	"index.html", "terminal.html",
+	"cas/index.html", "cas/portfolio.html", "cas/elasticsearch.html", "cas/supervision.html",
+	"cas/minio.html", "cas/moosefs.html", "cas/restic.html", "cas/manager.html", "cas/ia-rag.html",
+}
 
 var siteURL = strings.TrimRight(env("SITE_URL", "https://thrallweb.fr"), "/")
 
@@ -65,10 +69,10 @@ func newSite(static fs.FS, sha, buildTime string) *site {
 func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	switch {
-	case p == "/en":
-		http.Redirect(w, r, "/en/", http.StatusMovedPermanently)
+	case s.rendered[p+"/"] != nil: // /en, /cas, /en/cas
+		http.Redirect(w, r, p+"/", http.StatusMovedPermanently)
 		return
-	case p == "/index.html" || p == "/en/index.html": // une seule URL par page
+	case strings.HasSuffix(p, "/index.html") && s.rendered[strings.TrimSuffix(p, "index.html")] != nil: // une seule URL par page
 		http.Redirect(w, r, strings.TrimSuffix(p, "index.html"), http.StatusMovedPermanently)
 		return
 	case p == "/sitemap.xml":

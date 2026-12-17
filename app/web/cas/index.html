@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Case studies · Florian Jeandenans, systems engineer and SRE">Études de cas · Florian Jeandenans, ingénieur systèmes et SRE</title>
+<meta name="description" content="Problème, architecture et résultat de mes projets : Elasticsearch, supervision, MinIO, MooseFS, restic, outil interne, IA et RAG, et ce site." data-en-content="Problem, architecture and outcome of my projects: Elasticsearch, monitoring, MinIO, MooseFS, restic, an in-house tool, AI and RAG, and this site.">
+<link rel="canonical" href="https://thrallweb.fr/cas/" data-en-href="https://thrallweb.fr/en/cas/">
+<link rel="alternate" hreflang="fr" href="https://thrallweb.fr/cas/">
+<link rel="alternate" hreflang="en" href="https://thrallweb.fr/en/cas/">
+<link rel="alternate" hreflang="x-default" href="https://thrallweb.fr/cas/">
+<meta name="author" content="Florian Jeandenans">
+<meta name="theme-color" content="#1240e0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Florian Jeandenans">
+<meta property="og:title" content="Études de cas · Florian Jeandenans, ingénieur systèmes et SRE" data-en-content="Case studies · Florian Jeandenans, systems engineer and SRE">
+<meta property="og:description" content="Problème, architecture et résultat de mes projets : Elasticsearch, supervision, MinIO, MooseFS, restic, outil interne, IA et RAG, et ce site." data-en-content="Problem, architecture and outcome of my projects: Elasticsearch, monitoring, MinIO, MooseFS, restic, an in-house tool, AI and RAG, and this site.">
+<meta property="og:url" content="https://thrallweb.fr/cas/" data-en-content="https://thrallweb.fr/en/cas/">
+<meta property="og:locale" content="fr_FR" data-en-content="en_GB">
+<meta property="og:locale:alternate" content="en_GB" data-en-content="fr_FR">
+<meta property="og:image" content="https://thrallweb.fr/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* Langue : / en français, /en/ en anglais. Choix mémorisé par le sélecteur (localStorage, pas de cookie), sinon français dès que le navigateur l'accepte, anglais sinon. ?lang= vaut pour ce lien seulement. Les robots restent sur l'URL demandée. */
+(()=>{const ok=x=>x==='fr'||x==='en',page=document.documentElement.lang==='en'?'en':'fr',u=new URL(location.href),q0=u.search;let s=null;
+try{s=localStorage.getItem('lang')}catch(e){}const q=u.searchParams.get('lang');if(ok(q)){s=q;u.searchParams.delete('lang')}
+const want=ok(s)?s:/bot|crawl|spider|slurp|preview|lighthouse|facebookexternalhit|embedly/i.test(navigator.userAgent)?page:((navigator.languages||[navigator.language||'']).some(x=>/^fr/i.test(x))?'fr':'en');
+if(want!==page&&window===top){const p=u.pathname.replace(/^\/en(\/|$)/,'/');u.pathname=want==='en'?'/en'+p:p;location.replace(u.href)}
+else if(u.search!==q0)history.replaceState(null,'',u.pathname+u.search+u.hash)})();</script>
+<link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/cas/style.css">
+</head>
+<body>
+<header class="band"><div class="wrap"><nav class="top" aria-label="Navigation" data-en-aria-label="Navigation"><a class="home" href="../"><b>florian@prod</b></a><a href="../" data-en="The live site">Le site en direct</a><a href="./" data-en="Case studies">Études de cas</a><a href="../#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="/cas/" hreflang="fr" lang="fr" data-setlang="fr">FR</a><a href="/en/cas/" hreflang="en" lang="en" data-setlang="en">EN</a></span></nav>
+<h1 data-en="Case studies">Études de cas</h1>
+<p class="lede" data-en="For each project: the starting problem, the architecture, what I did and the outcome. SKINsoft&#x27;s systems are not public, so the diagrams are reconstructions; this site, however, is running for real.">Pour chaque projet : le problème de départ, l'architecture, ce que j'ai fait et le résultat. Les systèmes de SKINsoft ne sont pas publics, alors les schémas sont reconstitués ; ce site, lui, tourne pour de vrai.</p>
+</div></header>
+<main class="band"><div class="wrap"><div class="cases">
+<a class="ccard" href="portfolio.html"><span class="num">00</span><small class="where" data-en="This site, live">Ce site, en direct</small><h2 data-en="This site: a portfolio in production">Ce site : un portfolio en production</h2><p data-en="A personal site hosted like a critical service, showing its own infrastructure live.">Un site perso hébergé comme un service critique, et qui montre son infrastructure en direct.</p><span class="tags"><span>k3s</span><span>Argo CD</span><span>Terraform</span><span>Ansible</span><span>VictoriaMetrics</span><span>Cloudflare Tunnel</span></span><span class="go" data-en="Read the case study →">Lire l'étude de cas →</span></a>
+<a class="ccard" href="elasticsearch.html"><span class="num">01</span><small class="where" data-en="SKINsoft, in production">SKINsoft, en production</small><h2 data-en="Elasticsearch in production">Elasticsearch en production</h2><p data-en="Two clusters run day to day, one of them with 18 nodes, upgraded with no downtime.">Deux clusters à exploiter au quotidien, dont un de 18 nœuds, mis à jour sans interruption.</p><span class="tags"><span>Elasticsearch</span><span>KVM</span><span>Ansible</span></span><span class="go" data-en="Read the case study →">Lire l'étude de cas →</span></a>
+<a class="ccard" href="supervision.html"><span class="num">02</span><small class="where" data-en="SKINsoft, in production">SKINsoft, en production</small><h2 data-en="From Nagios to VictoriaMetrics">De Nagios à VictoriaMetrics</h2><p data-en="Monitoring 90 servers and 310 VMs, and moving from checks to metrics.">Superviser 90 serveurs et 310 VM, et passer des checks aux métriques.</p><span class="tags"><span>Naemon</span><span>VictoriaMetrics</span><span>Grafana</span></span><span class="go" data-en="Read the case study →">Lire l'étude de cas →</span></a>
+<a class="ccard" href="minio.html"><span class="num">03</span><small class="where" data-en="SKINsoft, in production">SKINsoft, en production</small><h2 data-en="Object storage: MinIO, soon RustFS">Stockage objet : MinIO, bientôt RustFS</h2><p data-en="The platform&#x27;s S3 storage: 4 nodes, close to 200 TiB, and a migration in preparation.">Le stockage S3 de la plateforme : 4 nœuds, près de 200 TiB, et une migration en préparation.</p><span class="tags"><span>MinIO</span><span>RustFS</span><span>S3</span></span><span class="go" data-en="Read the case study →">Lire l'étude de cas →</span></a>
+<a class="ccard" href="moosefs.html"><span class="num">04</span><small class="where" data-en="SKINsoft, in production">SKINsoft, en production</small><h2>MooseFS</h2><p data-en="The historical distributed storage: 300 to 400 TiB, still in service.">Le stockage distribué historique : 300 à 400 TiB, toujours en service.</p><span class="tags"><span>MooseFS</span><span data-en="distributed storage">stockage distribué</span></span><span class="go" data-en="Read the case study →">Lire l'étude de cas →</span></a>
+<a class="ccard" href="restic.html"><span class="num">05</span><small class="where" data-en="SKINsoft, in production">SKINsoft, en production</small><h2 data-en="Backups with restic">Sauvegardes avec restic</h2><p data-en="Encrypted, deduplicated backups that can actually be restored.">Des sauvegardes chiffrées, dédupliquées, et surtout restaurables.</p><span class="tags"><span>restic</span><span>MooseFS</span><span>Ansible</span></span><span class="go" data-en="Read the case study →">Lire l'étude de cas →</span></a>
+<a class="ccard" href="manager.html"><span class="num">06</span><small class="where" data-en="SKINsoft, in production">SKINsoft, en production</small><h2 data-en="The Manager">Le Manager</h2><p data-en="The in-house tool that describes the whole fleet and drives Ansible, built by a team of two.">L'outil interne qui décrit tout le parc et pilote Ansible, développé à deux.</p><span class="tags"><span>Symfony</span><span>Vue.js</span><span>TypeScript</span><span>Ansible</span></span><span class="go" data-en="Read the case study →">Lire l'étude de cas →</span></a>
+<a class="ccard" href="ia-rag.html"><span class="num">07</span><small class="where" data-en="SKINsoft, in production">SKINsoft, en production</small><h2 data-en="AI and RAG">IA et RAG</h2><p data-en="An in-house inference server, and a search that understands our documentation.">Un serveur d'inférence interne, et une recherche qui comprend notre documentation.</p><span class="tags"><span>vLLM</span><span>RAG</span><span>Qdrant</span><span>GPU</span></span><span class="go" data-en="Read the case study →">Lire l'étude de cas →</span></a>
+</div></div></main>
+<footer><div class="wrap"><span data-en="Florian Jeandenans, systems engineer and SRE. I&#x27;m looking for a role in the Geneva and Haute-Savoie area:">Florian Jeandenans, ingénieur systèmes et SRE. Je cherche un poste secteur Genève et Haute-Savoie :</span> <a href="mailto:florianjeandenans@thrallweb.fr">florianjeandenans@thrallweb.fr</a> · <a href="https://www.linkedin.com/in/florian-jeandenans-a22a30205" rel="noopener">LinkedIn</a> · <a href="https://github.com/flo2517" rel="noopener">GitHub</a></div></footer>
+<script>/* ?brouillon : affiche les emplacements à compléter (chiffres, précisions), cachés sinon. */
+(()=>{const h=document.documentElement;if(new URLSearchParams(location.search).has('brouillon'))h.classList.add('draft');
+for(const x of document.querySelectorAll('.lang a'))if(x.dataset.setlang===h.lang)x.setAttribute('aria-current','true');
+for(const x of document.querySelectorAll('.lang a'))x.addEventListener('click',()=>{try{localStorage.setItem('lang',x.dataset.setlang)}catch(e){}});})();</script>
+</body>
+</html>

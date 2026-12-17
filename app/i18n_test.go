@@ -28,7 +28,7 @@ func TestLocalize(t *testing.T) {
 
 func TestPagesBothLanguages(t *testing.T) {
 	static, _ := fs.Sub(webFS, "web")
-	for _, f := range []string{"index.html", "terminal.html"} {
+	for _, f := range htmlPages {
 		b, _ := fs.ReadFile(static, f)
 		fr, en := localize(string(b), "fr"), localize(string(b), "en")
 		if strings.Contains(fr, "data-en") || strings.Contains(en, "data-en") {
