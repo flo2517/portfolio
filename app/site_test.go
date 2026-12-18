@@ -54,6 +54,15 @@ func TestRoutes(t *testing.T) {
 		{"/en/nope", 404, "", "This path leads to no pod."},
 		{"/en/sim.js", 404, "", ""},
 		{"/robots.txt", 200, "", "Sitemap: https://thrallweb.fr/sitemap.xml"},
+		{"/cas/", 200, "", "<h1>Études de cas</h1>"},
+		{"/en/cas/", 200, "", "<h1>Case studies</h1>"},
+		{"/cas", 301, "/cas/", ""},
+		{"/en/cas", 301, "/en/cas/", ""},
+		{"/cas/index.html", 301, "/cas/", ""},
+		{"/cas/elasticsearch.html", 200, "", "<h2>Le problème</h2>"},
+		{"/en/cas/ia-rag.html", 200, "", "<h2>The problem</h2>"},
+		{"/cas/style.css", 200, "", "@font-face"},
+		{"/cas/nope.html", 404, "", "Ce chemin ne mène à aucun pod."},
 	} {
 		w := get(h, c.path)
 		if w.Code != c.code {

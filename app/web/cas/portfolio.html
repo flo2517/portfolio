@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="This site: a portfolio in production · Case study · Florian Jeandenans">Ce site : un portfolio en production · Étude de cas · Florian Jeandenans</title>
+<meta name="description" content="Un site perso hébergé comme un service critique, et qui montre son infrastructure en direct. Étude de cas : le problème, l&#x27;architecture et le résultat." data-en-content="A personal site hosted like a critical service, showing its own infrastructure live. Case study: the problem, the architecture and the outcome.">
+<link rel="canonical" href="https://thrallweb.fr/cas/portfolio.html" data-en-href="https://thrallweb.fr/en/cas/portfolio.html">
+<link rel="alternate" hreflang="fr" href="https://thrallweb.fr/cas/portfolio.html">
+<link rel="alternate" hreflang="en" href="https://thrallweb.fr/en/cas/portfolio.html">
+<link rel="alternate" hreflang="x-default" href="https://thrallweb.fr/cas/portfolio.html">
+<meta name="author" content="Florian Jeandenans">
+<meta name="theme-color" content="#1240e0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Florian Jeandenans">
+<meta property="og:title" content="Ce site : un portfolio en production · Étude de cas · Florian Jeandenans" data-en-content="This site: a portfolio in production · Case study · Florian Jeandenans">
+<meta property="og:description" content="Un site perso hébergé comme un service critique, et qui montre son infrastructure en direct. Étude de cas : le problème, l&#x27;architecture et le résultat." data-en-content="A personal site hosted like a critical service, showing its own infrastructure live. Case study: the problem, the architecture and the outcome.">
+<meta property="og:url" content="https://thrallweb.fr/cas/portfolio.html" data-en-content="https://thrallweb.fr/en/cas/portfolio.html">
+<meta property="og:locale" content="fr_FR" data-en-content="en_GB">
+<meta property="og:locale:alternate" content="en_GB" data-en-content="fr_FR">
+<meta property="og:image" content="https://thrallweb.fr/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>/* Langue : / en français, /en/ en anglais. Choix mémorisé par le sélecteur (localStorage, pas de cookie), sinon français dès que le navigateur l'accepte, anglais sinon. ?lang= vaut pour ce lien seulement. Les robots restent sur l'URL demandée. */
+(()=>{const ok=x=>x==='fr'||x==='en',page=document.documentElement.lang==='en'?'en':'fr',u=new URL(location.href),q0=u.search;let s=null;
+try{s=localStorage.getItem('lang')}catch(e){}const q=u.searchParams.get('lang');if(ok(q)){s=q;u.searchParams.delete('lang')}
+const want=ok(s)?s:/bot|crawl|spider|slurp|preview|lighthouse|facebookexternalhit|embedly/i.test(navigator.userAgent)?page:((navigator.languages||[navigator.language||'']).some(x=>/^fr/i.test(x))?'fr':'en');
+if(want!==page&&window===top){const p=u.pathname.replace(/^\/en(\/|$)/,'/');u.pathname=want==='en'?'/en'+p:p;location.replace(u.href)}
+else if(u.search!==q0)history.replaceState(null,'',u.pathname+u.search+u.hash)})();</script>
+<link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/cas/style.css">
+</head>
+<body>
+<header class="band"><div class="wrap"><nav class="top" aria-label="Navigation" data-en-aria-label="Navigation"><a class="home" href="../"><b>florian@prod</b></a><a href="../" data-en="The live site">Le site en direct</a><a href="./" data-en="Case studies">Études de cas</a><a href="../#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="/cas/portfolio.html" hreflang="fr" lang="fr" data-setlang="fr">FR</a><a href="/en/cas/portfolio.html" hreflang="en" lang="en" data-setlang="en">EN</a></span></nav>
+<p class="crumb"><a href="./"><span data-en="Case studies">Études de cas</span></a> / <span class="num">00</span></p>
+<h1 data-en="This site: a portfolio in production">Ce site : un portfolio en production</h1>
+<p class="lede" data-en="A personal site hosted like a critical service, showing its own infrastructure live.">Un site perso hébergé comme un service critique, et qui montre son infrastructure en direct.</p>
+<div class="tags"><span>k3s</span><span>Argo CD</span><span>Terraform</span><span>Ansible</span><span>VictoriaMetrics</span><span>Cloudflare Tunnel</span></div>
+<p class="demo"><a href="../terminal.html#run=kubectl%20get%20pods" data-en-href="../terminal.html#run=kubectl%20get%20pods"><span data-en="See the demo in the terminal">Voir la démo dans le terminal</span> <code>$ kubectl get pods</code></a></p>
+<p class="role" data-en="Solo, end to end. The code is public.">Seul, de bout en bout. Le code est public.</p>
+</div></header>
+<main class="band"><div class="wrap case">
+<aside class="todo" role="note"><b>Brouillon</b> : les blocs en pointillés sont à compléter. Ils sont invisibles sur le site tant que l'URL ne contient pas <code>?brouillon</code>.</aside>
+<section class="blk"><span class="k">01</span><h2 data-en="The problem">Le problème</h2><p data-en="A CV can say “Kubernetes, Ansible, Terraform, SRE”. Nothing proves it. I wanted a portfolio that is the proof itself: a real production system, with its metrics, its SLO and its failures, that visitors can watch and even break.">Un CV peut écrire « Kubernetes, Ansible, Terraform, SRE ». Rien ne le prouve. Je voulais un portfolio qui soit lui-même la preuve : une vraie prod, avec ses métriques, son SLO et ses pannes, que le visiteur peut regarder et même casser.</p><p data-en="The constraint: a single personal server and a home connection, with no port open at home.">La contrainte : un seul serveur perso et une connexion domestique, sans port ouvert chez moi.</p></section>
+<section class="blk"><span class="k">02</span><h2 data-en="The architecture">L'architecture</h2><div class="panel"><div class="pbar"><span>portfolio.txt</span></div><pre class="diag" role="img" aria-label="Schéma : Ce site : un portfolio en production" data-en-aria-label="Diagram: This site: a portfolio in production" data-en="visitor ──HTTPS──▶ Cloudflare ◀──outbound tunnel── cloudflared ×2
+                                                        │
+ personal server (KVM)                                  ▼
+ ┌──────────────────────────────────────────────────────────┐
+ │  k3s-1        k3s-2        k3s-3     3 Debian 13 VMs     │
+ │  control-plane + etcd on every node                      │
+ │                                                          │
+ │  portfolio ×3 (Go) ──▶ Kubernetes API (pods, eviction)   │
+ │                    ──▶ VictoriaMetrics (PromQL)          │
+ │  Argo CD ◀── Git       vmalert · Grafana                 │
+ └──────────────────────────────────────────────────────────┘
+ OVHcloud VPS (Gravelines): blackbox probe every 30 s ─▶ SLO">visiteur ──HTTPS──▶ Cloudflare ◀──tunnel sortant── cloudflared ×2
+                                                        │
+ serveur perso (KVM)                                    ▼
+ ┌──────────────────────────────────────────────────────────┐
+ │  k3s-1        k3s-2        k3s-3     3 VM Debian 13      │
+ │  control-plane + etcd sur chaque nœud                    │
+ │                                                          │
+ │  portfolio ×3 (Go) ──▶ API Kubernetes (pods, éviction)   │
+ │                    ──▶ VictoriaMetrics (PromQL)          │
+ │  Argo CD ◀── Git       vmalert · Grafana                 │
+ └──────────────────────────────────────────────────────────┘
+ VPS OVHcloud (Gravelines) : sonde blackbox toutes les 30 s ─▶ SLO</pre></div></section>
+<section class="blk"><span class="k">03</span><h2 data-en="What I did">Ce que j'ai fait</h2><ol class="steps"><li data-en="&lt;b&gt;Infrastructure as Code.&lt;/b&gt; Terraform (libvirt provider) creates the 3 VMs on my KVM hypervisor, cloud-init prepares them, Ansible installs k3s in high availability with embedded etcd."><b>Infrastructure as Code.</b> Terraform (provider libvirt) crée les 3 VM sur mon hyperviseur KVM, cloud-init les prépare, Ansible installe k3s en haute dispo avec etcd embarqué.</li><li data-en="&lt;b&gt;GitOps.&lt;/b&gt; A push runs the tests and builds the image in GitHub Actions, updates the tag in Git, and Argo CD syncs the cluster. No manual &lt;code&gt;kubectl apply&lt;/code&gt;."><b>GitOps.</b> Un push lance les tests et construit l'image dans GitHub Actions, met à jour le tag dans Git, et Argo CD synchronise le cluster. Aucun <code>kubectl apply</code> à la main.</li><li data-en="&lt;b&gt;Exposure with no open port.&lt;/b&gt; A Cloudflare Tunnel goes out from the cluster; internal endpoints sit behind Cloudflare Access."><b>Exposition sans port ouvert.</b> Un Cloudflare Tunnel sort du cluster ; les points d'entrée internes sont derrière Cloudflare Access.</li><li data-en="&lt;b&gt;An SLO measured from outside.&lt;/b&gt; 99.9% over 30 days, computed from a probe on an OVHcloud VPS created by Terraform, with multi-window alerts on the error budget. If my home connection goes down, the probe sees it."><b>Un SLO mesuré de l'extérieur.</b> 99,9 % sur 30 jours, calculé à partir d'une sonde sur un VPS OVHcloud créé par Terraform, avec des alertes multi-fenêtres sur le budget d'erreur. Si ma box tombe, la sonde le voit.</li><li data-en="&lt;b&gt;A chaos button that can&#x27;t break everything.&lt;/b&gt; The back end goes through the Eviction API: Kubernetes refuses any eviction that would violate the PodDisruptionBudget (&lt;code&gt;minAvailable: 2&lt;/code&gt;). Minimal RBAC, NetworkPolicy, rate limits."><b>Un bouton chaos qui ne peut pas tout casser.</b> Le backend passe par l'API Eviction : Kubernetes refuse toute éviction qui violerait le PodDisruptionBudget (<code>minAvailable: 2</code>). RBAC minimal, NetworkPolicy, limites de fréquence.</li></ol></section>
+<section class="blk"><span class="k">04</span><h2 data-en="The outcome">Le résultat</h2><ul class="res"><li data-en="The site is live at &lt;a href=&quot;../&quot;&gt;thrallweb.fr&lt;/a&gt;: the dashboard, the logs and Grafana show the cluster&#x27;s real data.">Le site est en ligne sur <a href="../">thrallweb.fr</a> : le tableau de bord, les logs et Grafana affichent les vraies données du cluster.</li><li data-en="A visitor can evict a pod and watch Kubernetes replace it, with no downtime.">Un visiteur peut évincer un pod et regarder Kubernetes le remplacer, sans coupure du site.</li><li data-en="Everything is in the &lt;a href=&quot;https://github.com/flo2517/portfolio&quot; rel=&quot;noopener&quot;&gt;public repository&lt;/a&gt;: each building block is a folder.">Tout est dans le <a href="https://github.com/flo2517/portfolio" rel="noopener">dépôt public</a> : chaque brique de l'architecture est un dossier.</li></ul><div class="todo"><b>À compléter par Florian</b><ul><li>Disponibilité réelle mesurée par la sonde depuis la mise en ligne (lire dans Grafana)</li><li>Durée d'un déploiement, du push à la prod</li><li>Nombre de pods cassés par les visiteurs et nombre de coupures causées (si 0, le dire)</li></ul></div></section>
+<nav class="pn" aria-label="Autres études de cas" data-en-aria-label="Other case studies"><span></span><a class="nx" href="elasticsearch.html" rel="next"><small><span data-en="Next →">Suivant →</span></small><span data-en="Elasticsearch in production">Elasticsearch en production</span></a></nav>
+</div></main>
+<footer><div class="wrap"><span data-en="Florian Jeandenans, systems engineer and SRE. I&#x27;m looking for a role in the Geneva and Haute-Savoie area:">Florian Jeandenans, ingénieur systèmes et SRE. Je cherche un poste secteur Genève et Haute-Savoie :</span> <a href="mailto:florianjeandenans@thrallweb.fr">florianjeandenans@thrallweb.fr</a> · <a href="https://www.linkedin.com/in/florian-jeandenans-a22a30205" rel="noopener">LinkedIn</a> · <a href="https://github.com/flo2517" rel="noopener">GitHub</a></div></footer>
+<script>/* ?brouillon : affiche les emplacements à compléter (chiffres, précisions), cachés sinon. */
+(()=>{const h=document.documentElement;if(new URLSearchParams(location.search).has('brouillon'))h.classList.add('draft');
+for(const x of document.querySelectorAll('.lang a'))if(x.dataset.setlang===h.lang)x.setAttribute('aria-current','true');
+for(const x of document.querySelectorAll('.lang a'))x.addEventListener('click',()=>{try{localStorage.setItem('lang',x.dataset.setlang)}catch(e){}});})();</script>
+</body>
+</html>
