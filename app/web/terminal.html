@@ -30,10 +30,13 @@ try{s=localStorage.getItem('lang')}catch(e){}const q=u.searchParams.get('lang');
 const want=ok(s)?s:/bot|crawl|spider|slurp|preview|lighthouse|facebookexternalhit|embedly/i.test(navigator.userAgent)?page:((navigator.languages||[navigator.language||'']).some(x=>/^fr/i.test(x))?'fr':'en');
 if(want!==page&&window===top){const p=u.pathname.replace(/^\/en(\/|$)/,'/');u.pathname=want==='en'?'/en'+p:p;location.replace(u.href)}
 else if(u.search!==q0)history.replaceState(null,'',u.pathname+u.search+u.hash)})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Polices servies par le site lui-même (OFL, fichiers variables, sous-ensemble latin) : pas d'appel à Google, rien qui bloque le rendu. */
+@font-face{font-family:Inter;font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/inter.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:500 600;font-display:swap;src:url(/fonts/space-grotesk.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/jetbrains-mono.woff2) format("woff2")}
 /* VOICE: un collègue technique qui montre au lieu de raconter, précis et un peu joueur.
    IDEA: le portfolio EST une machine : un shell qu'on interroge, comme un serveur qu'on découvre en SSH.
    PICTURE: la fenêtre de terminal elle-même, grande, vivante, qui démarre et répond.
@@ -118,7 +121,7 @@ nav.top b:has(+.npill:not(:empty)){margin-right:12px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <nav class="top" aria-label="Navigation"><span class="prog" aria-hidden="true"></span><b>florian@prod</b><a href="index.html#live" data-en="Live">En direct</a><a href="index.html#archi">Architecture</a><a href="index.html#projets" data-en="Projects">Projets</a><a href="index.html#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="/terminal.html" hreflang="fr" lang="fr" data-setlang="fr">FR</a><a href="/en/terminal.html" hreflang="en" lang="en" data-setlang="en">EN</a></span></nav>
+  <nav class="top" aria-label="Navigation"><span class="prog" aria-hidden="true"></span><b>florian@prod</b><a href="./#live" data-en="Live">En direct</a><a href="./#archi">Architecture</a><a href="./#projets" data-en="Projects">Projets</a><a href="./#contact">Contact</a><span class="lang" role="group" aria-label="Langue / Language"><a href="/terminal.html" hreflang="fr" lang="fr" data-setlang="fr">FR</a><a href="/en/terminal.html" hreflang="en" lang="en" data-setlang="en">EN</a></span></nav>
   <h1 data-en="Florian Jeandenans, systems engineer and SRE">Florian Jeandenans, ingénieur systèmes et SRE</h1>
   <p data-en="This terminal runs on my own Kubernetes cluster, and reads it live. Instead of a CV, a machine to explore: type <b>help</b>, or click a command.">Ce terminal tourne sur mon propre cluster Kubernetes, et il le lit en direct. Plutôt qu'un CV, une machine à interroger : tapez <b>help</b>, ou cliquez sur une commande.</p>
 </div></header>
@@ -136,7 +139,7 @@ nav.top b:has(+.npill:not(:empty)){margin-right:12px}
   <div class="notes">
     <div><h2>Live</h2><p data-en="<b>status</b>, <b>chaos</b>, <b>load</b>, <b>hpa</b>, <b>logs</b>, <b>top</b>, <b>kubectl</b>, <b>virsh</b>, <b>deploy</b>, <b>probe</b>, <b>ping</b>, <b>traceroute</b> and <b>curl</b> read the real cluster serving this page."><b>status</b>, <b>chaos</b>, <b>load</b>, <b>hpa</b>, <b>logs</b>, <b>top</b>, <b>kubectl</b>, <b>virsh</b>, <b>deploy</b>, <b>probe</b>, <b>ping</b>, <b>traceroute</b> et <b>curl</b> lisent le vrai cluster qui sert cette page.</p></div>
     <div><h2 data-en="Replayed">Rejoué</h2><p data-en="restic, mfscli, mc, rag, nvidia-smi, docker and curl es:9200 reconstruct my work at SKINsoft, whose systems are not public.">restic, mfscli, mc, rag, nvidia-smi, docker et curl es:9200 reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.</p></div>
-    <div><h2 data-en="Shortcuts">Raccourcis</h2><p data-en="Tab completes commands and paths, ↑ ↓ browse the history, Ctrl+C or q stop a command, Ctrl+L clears the screen. <a href='index.html'>Back to the dashboard</a>.">Tab complète les commandes et les chemins, ↑ ↓ parcourent l'historique, Ctrl+C ou q arrêtent une commande, Ctrl+L efface. <a href="index.html">Retour au tableau de bord</a>.</p></div>
+    <div><h2 data-en="Shortcuts">Raccourcis</h2><p data-en="Tab completes commands and paths, ↑ ↓ browse the history, Ctrl+C or q stop a command, Ctrl+L clears the screen. <a href='index.html'>Back to the dashboard</a>.">Tab complète les commandes et les chemins, ↑ ↓ parcourent l'historique, Ctrl+C ou q arrêtent une commande, Ctrl+L efface. <a href="./">Retour au tableau de bord</a>.</p></div>
   </div>
 </div></main>
 <footer><div class="wrap" data-en="No cookies, no trackers. Source code on <a href='https://github.com/flo2517/portfolio' rel='noopener'>GitHub</a>.">Pas de cookie, pas de traceur. Code source sur <a href="https://github.com/flo2517/portfolio" rel="noopener">GitHub</a>.</div></footer>
@@ -602,6 +605,8 @@ cb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   print(L('Bienvenue. Tapez <span class="p">help</span> pour commencer, ou <span class="p">whoami</span> pour faire connaissance.','Welcome. Type <span class="p">help</span> to get started, or <span class="p">whoami</span> to get to know me.'));
   print(`<span class="d">${L('Les commandes <span class="g">live</span> (status, chaos, load, logs, top, kubectl, virsh, deploy, probe, ping, traceroute, curl) lisent le vrai cluster qui sert ce site. Les commandes <span class="y">rejouées</span> reconstituent mon travail chez SKINsoft, dont les systèmes ne sont pas publics.','The <span class="g">live</span> commands (status, chaos, load, logs, top, kubectl, virsh, deploy, probe, ping, traceroute, curl) read the real cluster serving this site. The <span class="y">replayed</span> commands reconstruct my work at SKINsoft, whose systems are not public.')}</span>`);
   print('');busy=false;cancel=false;pl.style.visibility='';if(!EMBED)inp.focus({preventScroll:true});
+  /* Lien direct vers une commande : terminal.html#run=restic%20snapshots */
+  const run=new URLSearchParams(location.hash.slice(1)).get('run');if(run&&run.length<120){inp.value=run;submit(run)}
   if(EMBED&&window.parent!==window)window.parent.postMessage('terminal-ready',location.origin);
 })();
 }

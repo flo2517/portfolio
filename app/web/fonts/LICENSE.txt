@@ -1,0 +1,2 @@
+Inter, Space Grotesk et JetBrains Mono : SIL Open Font License 1.1 (https://openfontlicense.org).
+Fichiers variables, sous-ensemble latin, tels que distribués par Google Fonts.

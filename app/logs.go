@@ -62,7 +62,7 @@ func newReqLog(pod, node string, files fs.FS) *reqLog {
 // cleanPath ne laisse passer que des routes connues : un chemin tapé au hasard
 // (ou malveillant) devient « (inconnu) » au lieu d'être affiché à tous.
 func (l *reqLog) cleanPath(p string) string {
-	if p == "/" || p == "/en/" || knownAPI[p] {
+	if p == "/" || p == "/en/" || p == "/sitemap.xml" || knownAPI[p] {
 		return p
 	}
 	if l.files != nil && !strings.Contains(p, "..") {

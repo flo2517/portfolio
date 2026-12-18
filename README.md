@@ -68,6 +68,15 @@ Le vault porte tous les secrets, jamais dans Git : jeton k3s, jeton du tunnel, c
 
 **Sonde externe** (`infra/vps`) : VPS OpenStack (OVHcloud `d2-2`) créé par `infra/vps/terraform` (identifiants via `openrc.sh`, hors Git). SSH par clé uniquement, pare-feu nftables sur la VM (OVHcloud n'accorde pas de security groups sur Ext-Net). Le `.env` du VPS reçoit le service token depuis le vault ; Gatus démarre quand l'email et le SMTP sont renseignés.
 
+## Référencement et vitesse
+
+- Chaque page de `htmlPages` (app/site.go) est rendue côté serveur en français (`/x`) et en anglais (`/en/x`), avec canonical, hreflang et balises de partage. Une nouvelle page n'a qu'à être ajoutée à cette liste : le sitemap (`/sitemap.xml`, avec la date du build) suit tout seul.
+- Données structurées schema.org (WebSite, ProfilePage, Person) générées en Go dans la page d'accueil.
+- Une seule URL par page : `/index.html` et `/en/index.html` redirigent en 301. Les chemins inconnus reçoivent une vraie 404 (noindex), dans la langue du chemin. L'API et `/metrics` portent `X-Robots-Tag: noindex`.
+- Polices auto-hébergées (app/web/fonts, OFL), aucun appel à Google ; HTML, JS et JSON compressés en gzip ; polices et script versionné en cache un an.
+- Le terminal intégré se charge à l'approche de sa section. `terminal.html#run=<commande>` lance une commande à l'ouverture.
+- `cd app && go test ./...` vérifie titres, descriptions, canonical, hreflang, h1 unique, JSON-LD, sitemap, 404 et compression.
+
 ## Développer en local
 
 ```bash

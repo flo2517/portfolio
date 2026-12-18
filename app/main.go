@@ -99,7 +99,7 @@ func main() {
 	logs := &logsAPI{log: journal, src: src, cfg: cfg, http: inner}
 	load := &loadAPI{cfg: cfg, kube: kube, http: inner, url: env("SERVICE_URL", "http://portfolio."+cfg.Namespace+".svc")}
 	mux := http.NewServeMux()
-	mux.Handle("GET /", pages(static, cfg.GitSHA, cacheStatic(http.FileServerFS(static))))
+	mux.Handle("GET /", newSite(static, cfg.GitSHA, cfg.BuildTime))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, _ *http.Request) {
 		if time.Since(started) < 2*time.Second { // laisse le temps au cache de chauffer
@@ -133,7 +133,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           securityHeaders(instrument(mux, journal)),
+		Handler:           securityHeaders(seoHeaders(instrument(compress(mux), journal))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	// Arrêt propre : sur SIGTERM (éviction, rollout), on termine les requêtes en cours
@@ -167,46 +167,6 @@ func clientIP(r *http.Request) string {
 		return ip
 	}
 	return strings.Split(r.RemoteAddr, ":")[0]
-}
-
-// pages sert les pages HTML : / et /terminal.html en français, /en/ et /en/terminal.html en
-// anglais (rendues par localize), avec le script versionné (sim.js?v=<sha>) et sans cache :
-// Cloudflare garde les .js plusieurs heures, une nouvelle version doit changer d'URL.
-func pages(static fs.FS, sha string, next http.Handler) http.Handler {
-	rendered := map[string][]byte{}
-	for _, f := range []string{"index.html", "terminal.html"} {
-		b, err := fs.ReadFile(static, f)
-		if err != nil {
-			continue
-		}
-		src := strings.ReplaceAll(string(b), `src="sim.js"`, `src="/sim.js?v=`+sha+`"`)
-		rendered["/"+f] = []byte(localize(src, "fr"))
-		rendered["/en/"+f] = []byte(localize(src, "en"))
-	}
-	rendered["/"] = rendered["/index.html"]
-	rendered["/en/"] = rendered["/en/index.html"]
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/en" {
-			http.Redirect(w, r, "/en/", http.StatusMovedPermanently)
-			return
-		}
-		b, ok := rendered[r.URL.Path]
-		if !ok || b == nil {
-			next.ServeHTTP(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Content-Language", map[bool]string{true: "en", false: "fr"}[strings.HasPrefix(r.URL.Path, "/en/")])
-		w.Header().Set("Cache-Control", "no-cache")
-		w.Write(b)
-	})
-}
-
-func cacheStatic(h http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "public, max-age=60")
-		h.ServeHTTP(w, r)
-	})
 }
 
 func securityHeaders(h http.Handler) http.Handler {
